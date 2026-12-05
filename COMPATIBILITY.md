@@ -121,17 +121,23 @@ There is no locale dependence: parsing always uses the C locale.
 |---|---|---|
 | `PGSQL_GetOIDValue` | `(resID:L; fieldIndex:L; rowIndex:L; objectValue:L←) : L` | **Legacy order kept: field before row.** Unsigned OID as a bit-reinterpreted Longint. |
 | `PGSQL_GetByteaValue` | `(resID:L; fieldIndex:L; rowIndex:L; byteaValue:O←) : L` | **Legacy order kept: field before row.** Text results are decoded with `PQunescapeBytea` (hex and escape formats); binary results are copied as is. |
-| `PGSQL_EscapeBytea` | `(byteaToEscape:O; escapedBytea:O←)` | `PQescapeBytea`. No function result. |
-| `PGSQL_UnescapeBytea` | `(byteaToUnescape:O; unescapedBytea:O←)` | `PQunescapeBytea`. No function result. |
+| `PGSQL_EscapeBytea` | `(byteaToEscape:O; escapedBytea:O←)` | **[decision]** Hex format: `\x` followed by two lowercase hex digits per byte. No function result. |
+| `PGSQL_UnescapeBytea` | `(byteaToUnescape:O; unescapedBytea:O←)` | `PQunescapeBytea`: accepts the hex format and the older escape format. No function result. |
 
-`PGSQL_EscapeBytea` produces the body of a **SQL string literal**, as libpq
-does without a connection: it uses the escape format with doubled backslashes
-and doubles single quotes (`'` → `''`). It is therefore not an exact inverse of
-`PGSQL_UnescapeBytea` for input containing byte 39: unescaping the escaped form
-yields the quote twice. This is libpq's documented behavior and is pinned by
-`adapter_tests`/`engine_tests`. Prefer bytea values returned by the server (or
-the hex format) for round trips. The libpq function `PQescapeByteaConn` cannot
-be used because these commands take no connection.
+`PGSQL_EscapeBytea` always produces the hex format, which PostgreSQL 9.0 and
+later accept, and which `PQescapeByteaConn` produces for those servers. Insert
+it in a standard string literal (`'…'`, with `standard_conforming_strings` on,
+the default since PostgreSQL 9.1). It contains no quote characters, and
+`PGSQL_UnescapeBytea` restores the original bytes exactly. An empty BLOB
+escapes to `\x`, the empty bytea literal.
+
+libpq's `PQescapeBytea` is not used. Called without a connection, it formats its
+output according to process-wide state left by whichever connection was opened
+last (doubled backslashes when there was none). The same BLOB could then escape
+differently from one call to the next. This was observed in tool4d during
+development. The legacy plug-in, built for pre-9.0 servers, produced the escape
+format. Code that wrote the escaped value into an `E'…'` literal or relied on
+`standard_conforming_strings=off` must use a standard literal instead.
 
 ### Large Objects
 
@@ -299,6 +305,7 @@ error code, as in the guide.
 | `PGSQL_ImportLOB` | OID output + error code. | As documented. | `engine_tests: large_objects` |
 | `PGSQL_ExecuteWithBlob` | Longint "error code" used with result commands. | Returns a result ID (0 on failure), like `PGSQL_Execute`. BLOB is UTF-8. | `adapter_tests: live_blobs_bytea_lob_and_execute_with_blob` |
 | `PGSQL_GetOIDValue`/`GetByteaValue` | Field before row. | Order preserved. | `engine_tests: typed_getters`, `binary_cursor_values`, 4D `test_live` |
+| `PGSQL_EscapeBytea` format | Unspecified (libpq of 2006: escape format). | Deterministic hex format; see [Bytea and OID](#bytea-and-oid). | `engine_tests: bytea_roundtrip_all_byte_values`, `adapter_tests: escape_unescape_bytea_blobs`, 4D `test_bytea` |
 | `PGSQL_GetValues` | No result; two in/out parameters. | No result; failure signalled by `startRow` = −1. | `engine_tests: get_values_all_types_and_paging`, `adapter_tests: live_get_values_every_array_type` |
 | NULL conversion | Unspecified. | See [NULL](#null). | `engine_tests: null_is_distinct_from_empty_zero_false` |
 | LOB transactions | Unspecified. | See [Large Object transactions](#large-object-transactions). | `engine_tests: large_objects_respect_caller_transaction` |
@@ -326,3 +333,5 @@ error code, as in the guide.
 11. libpq versions differ by platform: 18.7 (macOS, built from source) and the
     vcpkg port at the pinned baseline (Windows, 18.4).
 12. Commands are cooperative-only (`threadSafe: false`).
+13. `PGSQL_EscapeBytea` returns the hex format (`\x…`) instead of the escape
+    format; use it in standard (`'…'`) literals.

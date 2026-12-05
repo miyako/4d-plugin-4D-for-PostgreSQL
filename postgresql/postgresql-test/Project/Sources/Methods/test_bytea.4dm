@@ -1,29 +1,30 @@
 //%attributes = {"invisible":true}
-// Escape then unescape returns every byte value. The escaped form is a
-// SQL string literal body, so a quote (39) is doubled and is excluded here.
+// PGSQL_EscapeBytea always produces the hex format ("\x" + hex digits),
+// whatever connections exist, and PGSQL_UnescapeBytea restores every byte.
 var $in; $escaped; $out : Blob
-var $i; $n : Integer
+var $i : Integer
+var $hex : Text
 
-SET BLOB SIZE($in; 255)
-$n:=0
+SET BLOB SIZE($in; 256)
 For ($i; 0; 255)
-	If ($i#39)
-		$in{$n}:=$i
-		$n:=$n+1
-	End if
+	$in{$i}:=$i
 End for
 
 PGSQL_EscapeBytea($in; $escaped)
-ASSERT(BLOB size($escaped)>BLOB size($in))
+ASSERT(BLOB size($escaped)=(2+(2*256)))
+$hex:=BLOB to text($escaped; UTF8 text without length)
+// "=" on Text ignores case; compare character codes to pin lowercase digits.
+ASSERT(Compare strings(Substring($hex; 1; 8); "\\x000102"; sk char codes)=0)
+ASSERT(Compare strings(Substring($hex; 509); "fdfeff"; sk char codes)=0)
 PGSQL_UnescapeBytea($escaped; $out)
-ASSERT(BLOB size($out)=255)
-For ($i; 0; 254)
-	ASSERT($out{$i}=$in{$i})
+ASSERT(BLOB size($out)=256)
+For ($i; 0; 255)
+	ASSERT($out{$i}=$i)
 End for
 
-// Empty input gives empty output.
+// Empty input: the empty bytea literal "\x", which unescapes to nothing.
 SET BLOB SIZE($in; 0)
 PGSQL_EscapeBytea($in; $escaped)
-ASSERT(BLOB size($escaped)=0)
-PGSQL_UnescapeBytea($in; $out)
+ASSERT(BLOB to text($escaped; UTF8 text without length)="\\x")
+PGSQL_UnescapeBytea($escaped; $out)
 ASSERT(BLOB size($out)=0)

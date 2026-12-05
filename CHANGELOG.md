@@ -22,6 +22,12 @@ First clean-room implementation of the legacy `PGSQL_*` command set.
 - Native unit, integration (live PostgreSQL) and 4D-adapter tests; a tool4d test
   project; generated CI and release pipeline.
 
+### Fixed during development
+
+- `PGSQL_EscapeBytea` no longer depends on libpq's process-wide state, which
+  made its output differ before and after the first connection (found by the
+  tool4d run in CI). It always produces the hex format.
+
 ### Known open items
 
 - Product-owner decisions pending: `PGSQL_Register` policy, `PGSQL_GetPassword`

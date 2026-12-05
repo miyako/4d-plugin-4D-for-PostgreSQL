@@ -57,11 +57,6 @@ bool unspecified(const std::string& s) {
 
 void discardNotice(void*, const char*) {}
 
-std::mutex& escapeMutex() {
-    static std::mutex m;  // PQescapeBytea reads libpq static state
-    return m;
-}
-
 const char* statusName(ExecStatusType st) {
     switch (st) {
         // The eight names documented by the reference guide, pinned here.
@@ -634,20 +629,23 @@ ErrorCode Engine::getByteaValue(int32_t resId, int32_t field, int32_t row,
 
 #undef PGSQL_CELL_OR_RETURN
 
+// Always the hex format ("\x" + two lowercase hex digits per byte), the
+// form PQescapeByteaConn produces for PostgreSQL 9.0+ servers. PQescapeBytea
+// (no connection) is not used: its output depends on libpq's process-wide
+// standard_conforming_strings state, i.e. on whichever connection was opened
+// last, so the same BLOB could escape differently from call to call.
 ErrorCode Engine::escapeBytea(const unsigned char* data, size_t length,
                               std::vector<unsigned char>& out) {
     out.clear();
-    static const unsigned char kEmpty[1] = {0};
-    size_t n = 0;
-    unsigned char* escaped;
-    {
-        std::lock_guard<std::mutex> lock(escapeMutex());
-        escaped = PQescapeBytea(length ? data : kEmpty, length, &n);
+    static const char kDigits[] = "0123456789abcdef";
+    if (length > (std::numeric_limits<size_t>::max() - 2) / 2) return kOverflow;
+    out.reserve(2 + 2 * length);
+    out.push_back('\\');
+    out.push_back('x');
+    for (size_t i = 0; i < length; ++i) {
+        out.push_back(static_cast<unsigned char>(kDigits[data[i] >> 4]));
+        out.push_back(static_cast<unsigned char>(kDigits[data[i] & 0x0F]));
     }
-    if (!escaped) return kOutOfMemory;
-    if (n > 0) --n;  // drop the terminating NUL counted by libpq
-    out.assign(escaped, escaped + n);
-    PQfreemem(escaped);
     return kOK;
 }
 

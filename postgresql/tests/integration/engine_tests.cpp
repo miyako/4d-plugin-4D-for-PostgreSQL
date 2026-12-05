@@ -327,16 +327,13 @@ TEST(bytea_roundtrip_all_byte_values) {
     CHECK_EQ(Engine::escapeBytea(all.data(), all.size(), esc), kOK);
     CHECK(!esc.empty());
     CHECK(std::memchr(esc.data(), 0, esc.size()) == nullptr);
-    // The escaped form is meant for a SQL string literal, so libpq doubles the
-    // quote character; unescaping it directly yields '' for each 0x27 byte.
-    std::vector<unsigned char> expected;
-    for (unsigned char ch : all) {
-        expected.push_back(ch);
-        if (ch == '\'') expected.push_back(ch);
-    }
+    // Hex format, independent of any connection state; exact round trip.
+    CHECK_EQ(esc.size(), 2 + 2 * all.size());
+    CHECK(esc[0] == '\\' && esc[1] == 'x');
+    CHECK(std::string(esc.begin() + 2, esc.begin() + 8) == "000102");
     std::vector<unsigned char> back;
     CHECK_EQ(Engine::unescapeBytea(esc.data(), esc.size(), back), kOK);
-    CHECK(back == expected);
+    CHECK(back == all);
     // Through the server, using the escaped form in a literal, as legacy code does.
     f.ok("CREATE TEMP TABLE t_b (b bytea)");
     std::string sql = "INSERT INTO t_b VALUES ('" + std::string(esc.begin(), esc.end()) + "')";
@@ -357,7 +354,7 @@ TEST(bytea_roundtrip_all_byte_values) {
     CHECK((got == std::vector<unsigned char>{0x00, 0xFF, 0x10, 0x20, 0x30}));
     std::vector<unsigned char> empty;
     CHECK_EQ(Engine::escapeBytea(nullptr, 0, esc), kOK);
-    CHECK(esc.empty());
+    CHECK(std::string(esc.begin(), esc.end()) == "\\x");  // the empty bytea literal
     CHECK_EQ(Engine::unescapeBytea(nullptr, 0, empty), kOK);
     CHECK(empty.empty());
 }

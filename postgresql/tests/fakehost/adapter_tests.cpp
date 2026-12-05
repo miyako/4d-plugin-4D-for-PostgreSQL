@@ -148,9 +148,8 @@ TEST(escape_unescape_bytea_blobs) {
     Call esc;
     esc.blob(raw).blob({}).run("PGSQL_EscapeBytea");
     const std::vector<unsigned char> escaped = esc.outBlob(2);
-    CHECK(!escaped.empty());
-    CHECK(std::memchr(escaped.data(), 0, escaped.size()) == nullptr);
     const std::string hex = "\\x00015c277f80ff";
+    CHECK(escaped == std::vector<unsigned char>(hex.begin(), hex.end()));
     Call un;
     un.blob(std::vector<unsigned char>(hex.begin(), hex.end())).blob({1, 2}).run("PGSQL_UnescapeBytea");
     CHECK(un.outBlob(2) == raw);

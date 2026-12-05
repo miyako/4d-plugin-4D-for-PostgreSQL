@@ -31,6 +31,7 @@ Most code runs unchanged. Review these points (details in
 | Text encoding | Everything is Unicode. Remove any manual Mac Roman/Latin-1 conversion; the server must be able to send UTF8 (every PostgreSQL encoding converts, except `SQL_ASCII` databases holding non-UTF-8 bytes, which now fail with `PGSQL_ERR_UNICODE`). |
 | `tty` parameter | Ignored. |
 | Connect timeout | 30 seconds by default (set `connect_timeout` in a connection string in the *database* parameter to change it). |
+| `PGSQL_EscapeBytea` | Output is the hex format `\x…`. Put it in a standard `'…'` literal (not `E'…'`). Servers older than 9.0 cannot read it. |
 | Large Objects | Each command commits its own transaction when none is open, and stays inside yours when you opened one. |
 | NULL | Typed getters return `PGSQL_ERR_NULL_VALUE` for NULL. Test it, or use `PGSQL_IsFieldDataNull`. |
 | TLS | Pass a connection string as *database*, e.g. `"dbname=app sslmode=verify-full sslrootcert=/path/root.crt"`. See [SECURITY.md](SECURITY.md). |
