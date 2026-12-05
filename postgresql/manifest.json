@@ -1,0 +1,246 @@
+{
+    "name": "4D for PostgreSQL",
+    "id": 15120,
+    "commands": [
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_Connect(&T;&T;&T;&T;&T;&T;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_Close(&L)",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_ResetConn(&L)",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetDbName(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetUserName(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetPassword(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetHostname(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetPortNum(&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetOptions(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetConnStatus(&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetLastConnError(&L):T",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_Execute(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_ExecuteWithBlob(&L;&O):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_CloseResult(&L)",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetAffectedRows(&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetLastCmdStatus(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetResultStatus(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetResultErrorMess(&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetFieldCount(&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetFieldName(&L;&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetRowCount(&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetFieldIndex(&L;&T;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetFieldType(&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetFieldMod(&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetFieldSize(&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_IsBinaryTuples(&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_IsFieldDataNull(&L;&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetFieldLength(&L;&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetStringValue(&L;&L;&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetIntegerValue(&L;&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetLongintValue(&L;&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetRealValue(&L;&L;&L;&8):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetDateValue(&L;&L;&L;&D):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetTimeValue(&L;&L;&L;&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetTextValue(&L;&L;&L;&T):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetBooleanValue(&L;&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetOIDValue(&L;&L;&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetByteaValue(&L;&L;&L;&O):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_EscapeBytea(&O;&O)",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_UnescapeBytea(&O;&O)",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_CreateLOB(&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_ImportLOB(&L;&T;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_ExportLOB(&L;&T;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetLOBData(&L;&L;&O):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_SetLOBData(&L;&L;&O):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_RemoveLOB(&L;&L):L",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_GetValues(&L;&L;&Y;&L;&L)",
+            "threadSafe": false
+        },
+        {
+            "theme": "PostgreSQL",
+            "syntax": "PGSQL_Register(&T):L",
+            "threadSafe": false
+        }
+    ]
+}
