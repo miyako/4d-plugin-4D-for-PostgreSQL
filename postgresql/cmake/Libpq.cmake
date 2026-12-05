@@ -86,7 +86,8 @@ ExternalProject_Add_Step(postgres_source verify_commit
             -DEXPECTED=${PGSQL_POSTGRES_COMMIT}
             -P "${CMAKE_CURRENT_LIST_DIR}/VerifyCommit.cmake"
     DEPENDEES download
-    DEPENDERS update)
+    DEPENDERS update
+    INDEPENDENT TRUE)
 
 if(APPLE)
     if(CMAKE_OSX_ARCHITECTURES)
@@ -160,9 +161,16 @@ foreach(_arch IN LISTS _pgsql_archs)
             --with-ssl=openssl "--with-includes=${_ssl_prefix}/include" "--with-libraries=${_ssl_prefix}/lib"
             --without-icu --without-readline --without-zlib --without-zstd --without-lz4
             --without-gssapi --without-ldap --without-libcurl --disable-nls
-        BUILD_COMMAND ${PGSQL_MAKE} -j${_pgsql_jobs} -C src/interfaces/libpq all-static-lib
+        # A git checkout lacks the generated headers a release tarball ships
+        # (utils/errcodes.h etc.); generate them before building libpq.
+        BUILD_COMMAND ${PGSQL_MAKE} -C src/backend generated-headers
+            COMMAND ${PGSQL_MAKE} -j${_pgsql_jobs} -C src/interfaces/libpq all-static-lib
         INSTALL_COMMAND ${PGSQL_MAKE} -C src/include install
-            COMMAND ${PGSQL_MAKE} -C src/interfaces/libpq install-lib-static install-headers
+            COMMAND ${PGSQL_MAKE} -C src/interfaces/libpq install-lib-static
+            # libpq's "install" target would also build the shared library;
+            # copy the two public headers it installs instead.
+            COMMAND ${CMAKE_COMMAND} -E copy "<SOURCE_DIR>/src/interfaces/libpq/libpq-fe.h"
+                                             "<SOURCE_DIR>/src/interfaces/libpq/libpq-events.h" "${_pq_prefix}/include/"
             COMMAND ${CMAKE_COMMAND} -E copy "${_pq_build}/src/common/libpgcommon_shlib.a"
                                              "${_pq_build}/src/port/libpgport_shlib.a" "${_pq_prefix}/lib/"
             COMMAND ${CMAKE_COMMAND} -E copy "${_ssl_prefix}/lib/libssl.a"

@@ -1,0 +1,14 @@
+{
+    "Tests": {
+        "methods": [
+            "test_all",
+            "test_bytea",
+            "test_connect_failure",
+            "test_invalid_handles",
+            "test_live",
+            "test_live_connection",
+            "test_register"
+        ]
+    },
+    "trash": {}
+}

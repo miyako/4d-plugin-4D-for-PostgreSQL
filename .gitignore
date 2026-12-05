@@ -7,3 +7,4 @@ postgresql/build/
 **/xcuserdata/
 *.vcxproj.user
 .DS_Store
+postgresql/postgresql-test/Resources/pgsql-test-conninfo.txt
