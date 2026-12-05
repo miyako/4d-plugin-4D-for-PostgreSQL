@@ -8,3 +8,18 @@ postgresql/build/
 *.vcxproj.user
 .DS_Store
 postgresql/postgresql-test/Resources/pgsql-test-conninfo.txt
+# BEGIN 4D PLUGIN PIPELINE (managed)
+/postgresql/build/
+/postgresql/postgresql-test/Plugins/
+/.local-tools/
+/.package-inputs/
+/.package-validation/
+/.release-package/
+/.signed-distribution/
+/.signed-extracted/
+/.publish-extracted/
+/.draft-upload-check/
+/.draft-extracted/
+/.release-notes
+__pycache__/
+# END 4D PLUGIN PIPELINE (managed)

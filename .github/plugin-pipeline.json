@@ -1,0 +1,44 @@
+{
+  "build_dir": "postgresql/build",
+  "bundle_identifier": "com.4d.postgresql",
+  "dependencies": {
+    "allowed_licenses": [
+      "Apache-2.0",
+      "PostgreSQL"
+    ],
+    "components": {
+      "libpq": {
+        "license": "PostgreSQL",
+        "notice": "libpq.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      },
+      "openssl": {
+        "license": "Apache-2.0",
+        "notice": "openssl.txt",
+        "platforms": [
+          "macos",
+          "windows"
+        ]
+      }
+    },
+    "copyleft_acknowledged": [],
+    "notices_dir": "THIRD-PARTY-NOTICES",
+    "profile": "static",
+    "windows": "vcpkg"
+  },
+  "macos_deployment_target": "11.0",
+  "native_tests": true,
+  "product": "postgresql",
+  "profile": "macos-universal-windows-x64",
+  "release_branch": "main",
+  "schema": 1,
+  "sdk_dir": "4D-Plugin-SDK",
+  "signing_environment": "release-signing",
+  "signing_policy": "developer-id",
+  "source_dir": "postgresql",
+  "startup_method": "test_all",
+  "test_project": "postgresql/postgresql-test/Project/postgresql.4DProject"
+}

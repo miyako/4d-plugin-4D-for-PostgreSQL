@@ -1,0 +1,11 @@
+{
+  "name": "postgresql-4d-plugin",
+  "dependencies": [
+    {
+      "name": "libpq",
+      "default-features": false,
+      "features": ["openssl"]
+    }
+  ],
+  "builtin-baseline": "486a3d0c50d99d9a58d1bbe479a846f62d831c6f"
+}

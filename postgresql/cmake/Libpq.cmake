@@ -142,7 +142,10 @@ foreach(_arch IN LISTS _pgsql_archs)
         PREFIX "${_pgsql_deps}/${_arch}/openssl-build"
         CONFIGURE_COMMAND ${CMAKE_COMMAND} -E env "CC=${_cc}" "CFLAGS=${_cflags}"
             ${_ssl_configure} no-shared no-module no-tests no-apps no-docs
-            "--prefix=${_ssl_prefix}" "--openssldir=${_ssl_prefix}/ssl" --libdir=lib
+            # OPENSSLDIR is compiled in: point it at the system store (macOS ships
+            # /etc/ssl/cert.pem) so sslrootcert=system works on users' machines
+            # and no build-machine path ends up in the binary.
+            "--prefix=${_ssl_prefix}" --openssldir=/etc/ssl --libdir=lib
         BUILD_COMMAND ${PGSQL_MAKE} -j${_pgsql_jobs} build_libs
         INSTALL_COMMAND ${PGSQL_MAKE} install_dev
         BUILD_BYPRODUCTS "${_ssl_prefix}/lib/libssl.a" "${_ssl_prefix}/lib/libcrypto.a"
@@ -157,7 +160,9 @@ foreach(_arch IN LISTS _pgsql_archs)
         SOURCE_DIR "${_pgsql_deps}/postgres-src"
         BINARY_DIR "${_pq_build}"
         CONFIGURE_COMMAND ${CMAKE_COMMAND} -E env "CC=${_cc}" "CFLAGS=${_cflags}" "LIBS=${_libs}"
-            "<SOURCE_DIR>/configure" ${_host_flag} "--prefix=${_pq_prefix}"
+            # sysconfdir is compiled in (global pg_service.conf; PGSYSCONFDIR
+            # overrides it): use /etc rather than a build-machine path.
+            "<SOURCE_DIR>/configure" ${_host_flag} "--prefix=${_pq_prefix}" --sysconfdir=/etc
             --with-ssl=openssl "--with-includes=${_ssl_prefix}/include" "--with-libraries=${_ssl_prefix}/lib"
             --without-icu --without-readline --without-zlib --without-zstd --without-lz4
             --without-gssapi --without-ldap --without-libcurl --disable-nls
