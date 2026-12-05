@@ -1,0 +1,9 @@
+postgresql/postgresql-test/Data/*
+postgresql/postgresql-test/Project/DerivedData/*
+postgresql/postgresql-test/userPreferences.*
+postgresql/postgresql-test/Plugins/
+postgresql/cmake-build/
+postgresql/build/
+**/xcuserdata/
+*.vcxproj.user
+.DS_Store

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<xliff version="1.0" xmlns:d4="http://www.4d.com/d4-ns">
+<header>
+    <note>4D for PostgreSQL</note>
+</header>
+<group resname="themes">
+    <trans-unit id="thm1" resname="thm1" translate="no">
+        <source>PGSQL Errors</source>
+    </trans-unit>
+    <trans-unit id="thm2" resname="thm2" translate="no">
+        <source>PGSQL Connection Status</source>
+    </trans-unit>
+    <trans-unit id="thm3" resname="thm3" translate="no">
+        <source>PGSQL Large Object Modes</source>
+    </trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="thm1">
+    <trans-unit d4:value="0:L" id="k1">
+        <source>PGSQL_OK</source>
+    </trans-unit>
+    <trans-unit d4:value="-1:L" id="k2">
+        <source>PGSQL_ERR_INVALID_CONNECTION</source>
+    </trans-unit>
+    <trans-unit d4:value="-2:L" id="k3">
+        <source>PGSQL_ERR_INVALID_RESULT</source>
+    </trans-unit>
+    <trans-unit d4:value="-3:L" id="k4">
+        <source>PGSQL_ERR_INVALID_ROW</source>
+    </trans-unit>
+    <trans-unit d4:value="-4:L" id="k5">
+        <source>PGSQL_ERR_INVALID_FIELD</source>
+    </trans-unit>
+    <trans-unit d4:value="-5:L" id="k6">
+        <source>PGSQL_ERR_INVALID_ARGUMENT</source>
+    </trans-unit>
+    <trans-unit d4:value="-6:L" id="k7">
+        <source>PGSQL_ERR_CONNECTION</source>
+    </trans-unit>
+    <trans-unit d4:value="-7:L" id="k8">
+        <source>PGSQL_ERR_QUERY</source>
+    </trans-unit>
+    <trans-unit d4:value="-8:L" id="k9">
+        <source>PGSQL_ERR_CONVERSION</source>
+    </trans-unit>
+    <trans-unit d4:value="-9:L" id="k10">
+        <source>PGSQL_ERR_NULL_VALUE</source>
+    </trans-unit>
+    <trans-unit d4:value="-10:L" id="k11">
+        <source>PGSQL_ERR_OVERFLOW</source>
+    </trans-unit>
+    <trans-unit d4:value="-11:L" id="k12">
+        <source>PGSQL_ERR_UNICODE</source>
+    </trans-unit>
+    <trans-unit d4:value="-12:L" id="k13">
+        <source>PGSQL_ERR_BYTEA</source>
+    </trans-unit>
+    <trans-unit d4:value="-13:L" id="k14">
+        <source>PGSQL_ERR_LARGE_OBJECT</source>
+    </trans-unit>
+    <trans-unit d4:value="-14:L" id="k15">
+        <source>PGSQL_ERR_FILE_IO</source>
+    </trans-unit>
+    <trans-unit d4:value="-15:L" id="k16">
+        <source>PGSQL_ERR_UNSUPPORTED</source>
+    </trans-unit>
+    <trans-unit d4:value="-16:L" id="k17">
+        <source>PGSQL_ERR_INTERNAL</source>
+    </trans-unit>
+    <trans-unit d4:value="-17:L" id="k18">
+        <source>PGSQL_ERR_OUT_OF_MEMORY</source>
+    </trans-unit>
+    <trans-unit d4:value="10999:L" id="k19">
+        <source>PGSQL_REGISTER_INVALID</source>
+    </trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="thm2">
+    <trans-unit d4:value="0:L" id="k20">
+        <source>PGSQL_CONNECTION_OK</source>
+    </trans-unit>
+    <trans-unit d4:value="1:L" id="k21">
+        <source>PGSQL_CONNECTION_BAD</source>
+    </trans-unit>
+</group>
+<group restype="x-4DK#" d4:groupName="thm3">
+    <trans-unit d4:value="0:L" id="k22">
+        <source>PGSQL_LOB_READ_WRITE</source>
+    </trans-unit>
+    <trans-unit d4:value="1:L" id="k23">
+        <source>PGSQL_LOB_READ_ONLY</source>
+    </trans-unit>
+    <trans-unit d4:value="2:L" id="k24">
+        <source>PGSQL_LOB_WRITE_ONLY</source>
+    </trans-unit>
+</group>
+</xliff>
