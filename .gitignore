@@ -23,3 +23,4 @@ postgresql/postgresql-test/Resources/pgsql-test-conninfo.txt
 /.release-notes
 __pycache__/
 # END 4D PLUGIN PIPELINE (managed)
+references/4D_for_PostgreSQL_2004.pdf
