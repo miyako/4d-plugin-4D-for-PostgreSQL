@@ -58,7 +58,7 @@ passes Integer variables works unchanged; values that did not fit 16 bits
 | `PGSQL_ResetConn` | `(connID:L)` | `PQreset` with the original parameters. Invalidates all the connection's result IDs. Failure is reported by `PGSQL_GetConnStatus`/`PGSQL_GetLastConnError`. |
 | `PGSQL_GetDbName` | `(connID:L; dbName:T←) : L` | `PQdb`. |
 | `PGSQL_GetUserName` | `(connID:L; userName:T←) : L` | `PQuser`. |
-| `PGSQL_GetPassword` | `(connID:L; password:T←) : L` | **Disabled by default**: returns `PGSQL_ERR_UNSUPPORTED` and `""`. See [GetPassword](#pgsql_getpassword). |
+| `PGSQL_GetPassword` | `(connID:L; password:T←) : L` | **Disabled by default**: returns `PGSQL_ERR_UNSUPPORTED` and `""`. See [GetPassword](#ambiguity-register). |
 | `PGSQL_GetHostname` | `(connID:L; hostName:T←) : L` | `PQhost` (a socket directory for Unix-socket connections). |
 | `PGSQL_GetPortNum` | `(connID:L; portNum:L←) : L` | `PQport` as a number; an empty port reports libpq's default 5432. |
 | `PGSQL_GetOptions` | `(connID:L; options:T←) : L` | `PQoptions`. |

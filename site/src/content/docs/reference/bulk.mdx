@@ -1,0 +1,33 @@
+---
+title: "Command reference: Bulk retrieval"
+description: "PGSQL_GetValues into arrays — signatures, parameters and behavior of the PGSQL_* commands in this group."
+sidebar:
+  order: 7
+editUrl: false
+---
+
+The 1 command of the *Bulk retrieval* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures and behavior notes reflect this implementation — see [COMPATIBILITY.md](../../docs/compatibility/) for decisions and pinned tests.
+
+### `PGSQL_GetValues`
+
+`PGSQL_GetValues(resID: Longint; fieldIndex: Longint; columnArray: Array←; startRow: Longint↔; rowCount: Longint↔)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `fieldIndex` | Longint | → Field index |
+| `columnArray` | Array | ← Array bound to the column data |
+| `startRow` | Longint | ↔ Row number from which column data is returned (default 0); returns the actual first row transferred |
+| `rowCount` | Longint | ↔ Maximum number of rows expected; returns the actual number of rows transferred |
+
+The PGSQL_GetValues command executes a bind between a PostgreSQL column data in a database cursor (selection) and a 4D array. You can detemine the maximum returned rows or from which row number the cursor will start to return data. The PGSQL_GetValues mechanism is 40 times faster than the usual process (in a 4D loop).
+
+## PGSQL_GetValues semantics
+
+`startRow` ≥ 0 is the first row; `rowCount` ≤ 0 means "all remaining rows".
+On success the array is resized to exactly the rows transferred and both
+parameters report what happened. A `startRow` past the end is not an error
+(`rowCount` = 0). On failure the array is left untouched, `startRow` becomes
+−1 — there is no function result, as in the guide. SQL NULL becomes the
+element type's empty value; use `PGSQL_IsFieldDataNull` when that matters.
+Supported arrays: Integer, Longint, Real, Date, Text/String, Boolean.

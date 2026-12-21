@@ -1,0 +1,1400 @@
+[
+ {
+  "name": "PGSQL_Connect",
+  "signature": "PGSQL_Connect (host ; port; options; tty; database; user; password) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "host",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "Host address"
+   },
+   {
+    "name": "port",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "Port number"
+   },
+   {
+    "name": "options",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "Connection options"
+   },
+   {
+    "name": "tty",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "File or tty to get debug output from back end"
+   },
+   {
+    "name": "database",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "Database name"
+   },
+   {
+    "name": "user",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "User name"
+   },
+   {
+    "name": "password",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "Password"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Connection ID"
+  },
+  "description": "The PGSQL_Connect command connects to the specified database and returns a connection ID (Longint) that is used during the connection session."
+ },
+ {
+  "name": "PGSQL_Close",
+  "signature": "PGSQL_Close (connID)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   }
+  ],
+  "result": null,
+  "description": "The PGSQL_Close command closes a regular connection session with the connection ID that was returned by the PGSQL_Connect command."
+ },
+ {
+  "name": "PGSQL_Execute",
+  "signature": "PGSQL_Execute (connID; sqlQuery) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "sqlQuery",
+    "type": "Text",
+    "dir": "\u2192",
+    "desc": "SQL statement"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Result ID"
+  },
+  "description": "The PGSQL_Execute command executes the SQL statement and returns a result ID (Longint) that is used with all commands that works on the query result."
+ },
+ {
+  "name": "PGSQL_CloseResult",
+  "signature": "PGSQL_CloseResult (resID)",
+  "return": null,
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   }
+  ],
+  "result": null,
+  "description": "The PGSQL_CloseResult command closes the result set returned by PGSQL_Execute. You must use it once you no longer need to deal with a result set."
+ },
+ {
+  "name": "PGSQL_GetFieldCount",
+  "signature": "PGSQL_GetFieldCount (resID; fieldCount) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "fieldCount",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Number of fields in the result"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetFieldCount command gives the number of fields that are found in the result set returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetFieldName",
+  "signature": "PGSQL_GetFieldName (resID; fieldIndex; fieldName) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index in the result set (0 based)"
+   },
+   {
+    "name": "fieldName",
+    "type": "String",
+    "dir": "\u2190",
+    "desc": "Field name"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetFieldName command gives the name of the field specified by the index of this field in the result set returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetRowCount",
+  "signature": "PGSQL_GetRowCount (resID; rowCount) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowCount",
+    "type": "Longint",
+    "dir": "\u2190",
+    "desc": "Number of rows in the result set"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetRowCount command gives the number of rows present in the result set (for example, following a SQL SELECT statement) returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetFieldIndex",
+  "signature": "PGSQL_GetFieldIndex (resID; fieldName; fieldIndex) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "fieldName",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "Field name"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Field index in the result set"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetFieldIndex command gives the index of the fieldName field in the result set returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error. fieldIndex is 0 based."
+ },
+ {
+  "name": "PGSQL_GetFieldType",
+  "signature": "PGSQL_GetFieldType (resID; fieldIndex; fieldType) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index in the result set"
+   },
+   {
+    "name": "fieldType",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Field type"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetFieldType command gives the type of the field at the fieldIndex index in the result set returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error. fieldIndex is 0 based."
+ },
+ {
+  "name": "PGSQL_GetFieldMod",
+  "signature": "PGSQL_GetFieldMod (resID; fieldIndex; fieldMod) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index in the result set"
+   },
+   {
+    "name": "fieldMod",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Type-specific modification data"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetFieldMod command gives the type-specific modification data of the field associated with the given field index. It returns an error code (Longint) where 0 means no error. fieldIndex is 0 based."
+ },
+ {
+  "name": "PGSQL_GetFieldSize",
+  "signature": "PGSQL_GetFieldSize (resID; fieldIndex; fieldSize) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index in the result set"
+   },
+   {
+    "name": "fieldSize",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Field size"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetFieldSize command gives the space allocated for this field in a database tuple; in other words, the size of the server's binary representation of the data type. -1 is returned if the field is variable size. It returns an error code (Longint) where 0 means no error. fieldIndex is 0 based."
+ },
+ {
+  "name": "PGSQL_IsBinaryTuples",
+  "signature": "PGSQL_IsBinaryTuples (resID; isBinary) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "isBinary",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Binary or ASCII data"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_IsBinaryTuples command returns 1 in the isBinary parameter if the result set contains binary tuple data and 0 if it contains ASCII data. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_IsFieldDataNull",
+  "signature": "PGSQL_IsFieldDataNull (resID; rowIndex; fieldIndex; isNull) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "isNull",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Contains null"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_IsFieldDataNull command gives 1 if the field contains a NULL; 0 if it contains a non-null value. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based."
+ },
+ {
+  "name": "PGSQL_GetFieldLength",
+  "signature": "PGSQL_GetFieldLength (resID; rowIndex; fieldIndex; fieldLength) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "fieldLength",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Field length"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetFieldLength command gives the actual data length for the particular data value; that is, the size of the object pointed to by the PGSQL_Get[TYPE]Value command ."
+ },
+ {
+  "name": "PGSQL_GetStringValue",
+  "signature": "PGSQL_GetStringValue (resID; rowIndex; fieldIndex; stringValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "stringValue",
+    "type": "String",
+    "dir": "\u2190",
+    "desc": "Value returned (String)"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetStringValue command gives the field value of the string type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based."
+ },
+ {
+  "name": "PGSQL_GetIntegerValue",
+  "signature": "PGSQL_GetIntegerValue (resID; rowIndex; fieldIndex; integerValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "integerValue",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Value returned (Integer)"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetIntegerValue command gives the field value of the integer type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based."
+ },
+ {
+  "name": "PGSQL_GetLongintValue",
+  "signature": "PGSQL_GetLongintValue (resID; rowIndex; fieldIndex; longintValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "longintValue",
+    "type": "Longint",
+    "dir": "\u2190",
+    "desc": "Value returned (Longint)"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetLongintValue command gives the field value of the Longint type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based."
+ },
+ {
+  "name": "PGSQL_GetRealValue",
+  "signature": "PGSQL_GetRealValue (resID; rowIndex; fieldIndex; realValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "realValue",
+    "type": "Real",
+    "dir": "\u2190",
+    "desc": "Value returned (Real)"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetRealValue command gives the field value of the Real type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based."
+ },
+ {
+  "name": "PGSQL_GetDateValue",
+  "signature": "PGSQL_GetDateValue (resID; rowIndex; fieldIndex; dateValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "dateValue",
+    "type": "Date",
+    "dir": "\u2190",
+    "desc": "Value returned (Date)"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetDateValue command gives the field value of the Date type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based."
+ },
+ {
+  "name": "PGSQL_GetTimeValue",
+  "signature": "PGSQL_GetTimeValue (resID; rowIndex; fieldIndex; hourValue; minValue; secValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "hourValue",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Hour part of the time"
+   },
+   {
+    "name": "minValue",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Minutes part of the time"
+   },
+   {
+    "name": "secValue",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Seconds part of the time"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetTimeValue command gives the field value (hour, minutes, seconds) for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based."
+ },
+ {
+  "name": "PGSQL_GetTextValue",
+  "signature": "PGSQL_GetTextValue (resID; rowIndex; fieldIndex; textValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "textValue",
+    "type": "Text",
+    "dir": "\u2190",
+    "desc": "Value returned (Text)"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetTextValue command gives the field value of the Text type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based."
+ },
+ {
+  "name": "PGSQL_GetBooleanValue",
+  "signature": "PGSQL_GetBooleanValue (resID; rowIndex; fieldIndex; booleanValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "booleanValue",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Value returned (0 is False/1 is True)"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetBooleanValue command gives the field value of the Boolean type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based."
+ },
+ {
+  "name": "PGSQL_GetAffectedRows",
+  "signature": "PGSQL_GetAffectedRows (resID; affectedRows) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "affectedRows",
+    "type": "Longint",
+    "dir": "\u2190",
+    "desc": "Number of rows affected by query execution"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetAffectedRows command gives the number of rows which have been affected by the last query execution (for example, DELETE sql statement). It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetLastCmdStatus",
+  "signature": "PGSQL_GetLastCmdStatus (resID; lastCmdStatus) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "lastCmdStatus",
+    "type": "String",
+    "dir": "\u2190",
+    "desc": "Status of the last command executed"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetLastCmdStatus command gives the status (String) of the last command executed. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetResultStatus",
+  "signature": "PGSQL_GetResultStatus (resID; resultStatus) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "resultStatus",
+    "type": "String",
+    "dir": "\u2190",
+    "desc": "Status of the result"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetResultStatus command gives the result status of the command. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetResultErrorMess",
+  "signature": "PGSQL_GetResultErrorMess (resID; errorMess) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "errorMess",
+    "type": "String",
+    "dir": "\u2190",
+    "desc": "Error message"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetResultErrorMess command gives the error message of a command that fails to execute. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_ResetConn",
+  "signature": "PGSQL_ResetConn (connID)",
+  "return": null,
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   }
+  ],
+  "result": null,
+  "description": "The PGSQL_ResetConn command performs a new connection with the same connection parameters used in the last PGSQL_Connect."
+ },
+ {
+  "name": "PGSQL_GetDbName",
+  "signature": "PGSQL_GetDbName (connID; dbName) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "dbName",
+    "type": "String",
+    "dir": "\u2190",
+    "desc": "Current database name"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetDbName command gives the name of the current database. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetUserName",
+  "signature": "PGSQL_GetUserName (connID; userName) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "userName",
+    "type": "String",
+    "dir": "\u2190",
+    "desc": "Current user name"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetUserName command gives the name of the current user. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetPassword",
+  "signature": "PGSQL_GetPassword (connID; password) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "password",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "Current password"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetPassword command gives the name of the current password. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetHostname",
+  "signature": "PGSQL_GetHostname (connID; hostName) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "hostName",
+    "type": "String",
+    "dir": "\u2190",
+    "desc": "Current host name"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetHostname command gives the name of the host. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetPortNum",
+  "signature": "PGSQL_GetPortNum (connID; portNum) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "portNum",
+    "type": "Integer",
+    "dir": "\u2190",
+    "desc": "Current port number"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetPortNum command gives the current port number used. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetOptions",
+  "signature": "PGSQL_GetOptions (connID; options) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "options",
+    "type": "String",
+    "dir": "\u2190",
+    "desc": "Current connection options"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetOptions command gives the current connection options. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetConnStatus",
+  "signature": "PGSQL_GetConnStatus (connID) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Current connection status"
+  },
+  "description": "The PGSQL_GetConnStatus command returns the current connection status (Longint): \u2022 0 = CONNECTION_OK. \u2022 1 = CONNECTION_BAD."
+ },
+ {
+  "name": "PGSQL_GetLastConnError",
+  "signature": "PGSQL_GetLastConnError (connID) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Last connection error message"
+  },
+  "description": "The PGSQL_GetLastConnError command returns the last connection error message (String)."
+ },
+ {
+  "name": "PGSQL_GetOIDValue",
+  "signature": "PGSQL_GetOIDValue (resID; fieldIndex; rowIndex; objectValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "objectValue",
+    "type": "Longint",
+    "dir": "\u2190",
+    "desc": "Object ID value"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetOIDValue command gets the Large Object Id corresponding to the field index and row index passed as parameters. The OID value (basically a Longint) is returned in the value parameter and can be used in other Large Object routines. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetByteaValue",
+  "signature": "PGSQL_GetByteaValue (resID; fieldIndex; rowIndex; byteaValue) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "rowIndex",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Row index"
+   },
+   {
+    "name": "byteaValue",
+    "type": "Blob",
+    "dir": "\u2190",
+    "desc": "Bytea value as a 4D Blob"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetByteaValue command gets the Bytea value corresponding to the field index and row index passed as parameters. The Bytea value (basically a binary data) is returned as a 4D Blob datatype. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_EscapeBytea",
+  "signature": "PGSQL_EscapeBytea (byteaToEscape; escapedBytea)",
+  "return": null,
+  "params": [
+   {
+    "name": "byteaToEscape",
+    "type": "Blob",
+    "dir": "\u2192",
+    "desc": "Pure Bytea value"
+   },
+   {
+    "name": "escapedBytea",
+    "type": "Blob",
+    "dir": "\u2190",
+    "desc": "Escaped Bytea value"
+   }
+  ],
+  "result": null,
+  "description": "The PGSQL_EscapeBytea command passes a 4D Blob that contains pure Bytea value and returns another 4D Blob containing an escaped version of the Bytea value. This way the returned value can be used in a PGSQL_Execute function."
+ },
+ {
+  "name": "PGSQL_UnescapeBytea",
+  "signature": "PGSQL_UnescapeBytea (byteaToUnescape; unescapedBytea)",
+  "return": null,
+  "params": [
+   {
+    "name": "byteaToUnescape",
+    "type": "Blob",
+    "dir": "\u2192",
+    "desc": "Escaped Bytea value"
+   },
+   {
+    "name": "unescapedBytea",
+    "type": "Blob",
+    "dir": "\u2190",
+    "desc": "Pure Bytea value"
+   }
+  ],
+  "result": null,
+  "description": "The PGSQL_UnescapeBytea command passes a 4D Blob that contains an unescaped Bytea value and returns another 4D Blob containing a pure Bytea value."
+ },
+ {
+  "name": "PGSQL_CreateLOB",
+  "signature": "PGSQL_CreateLOB (connID; mode) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "mode",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Rights mode"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_CreateLOB command creates an empty large object and returns its objectID. Codes for modes are as follows: 0 \u2013 Read and Write 1 \u2013 Read only 2 \u2013 Write only"
+ },
+ {
+  "name": "PGSQL_ImportLOB",
+  "signature": "PGSQL_ImportLOB (connID; filePath; objectID) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "filePath",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "File path of the doc you want to import"
+   },
+   {
+    "name": "objectID",
+    "type": "Longint",
+    "dir": "\u2190",
+    "desc": "Large object reference"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_ImportLOB command imports the document data referenced by filePath and returns the Object ID that references the LOB in the Large Object System table. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_ExportLOB",
+  "signature": "PGSQL_ExportLOB (connID; filePath; objectID) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "filePath",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "File path of the doc you want to import"
+   },
+   {
+    "name": "objectID",
+    "type": "Longint",
+    "dir": "\u2190",
+    "desc": "Large object reference"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_ExportLOB command exports the binary data referenced by objectID in the file indicated by filePath. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_GetLOBData",
+  "signature": "PGSQL_GetLOBData (connID; objectID; lobData) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "objectID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Large object reference"
+   },
+   {
+    "name": "lobData",
+    "type": "Blob",
+    "dir": "\u2190",
+    "desc": "Blob returned"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_GetLOBData command gets the binary data referenced by objectID in the lobData (4D Blob) parameter. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_SetLOBData",
+  "signature": "PGSQL_SetLOBData (connID; objectID; lobData) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "objectID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Large object reference"
+   },
+   {
+    "name": "lobData",
+    "type": "Blob",
+    "dir": "\u2192",
+    "desc": "Inserted Blob"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_SetLOBData command sets the lobData (4D Blob) into the Large Object referenced by objectID. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_RemoveLOB",
+  "signature": "PGSQL_RemoveLOB (connID; objectID) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "objectID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Large object reference"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_RemoveLOB command removes the Large Object referenced by objectID from the Large Objects System Table. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_Register",
+  "signature": "PGSQL_Register (serialNum) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "serialNum",
+    "type": "String",
+    "dir": "\u2192",
+    "desc": "Serial number"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_Register command validates your serial number. It returns 0 for a valid number and 10999 for an invalid number (in which case you switch to demo mode). This routine will be changed at a later date in order to take Windows serial numbers into account. It returns an error code (Longint) where 0 means no error."
+ },
+ {
+  "name": "PGSQL_ExecuteWithBlob",
+  "signature": "PGSQL_ExecuteWithBlob (connID; blobedQuery) \u2192 Longint",
+  "return": "Longint",
+  "params": [
+   {
+    "name": "connID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Connection ID returned by PGSQL_Connect"
+   },
+   {
+    "name": "blobedQuery",
+    "type": "Blob",
+    "dir": "\u2192",
+    "desc": "SQL or PL/pgSQL Query As blob"
+   }
+  ],
+  "result": {
+   "type": "Longint",
+   "dir": "\u2190",
+   "desc": "Error code (where 0 means no error)"
+  },
+  "description": "The PGSQL_ExecuteWithBlob command executes a SQL query passed in a Blob parameter. The main interest of this routine compared to PGSQLExecute is that using a Blob, you can pass queries that contain more than 32 KB of data. If you don\u2019t expect to use queries longer than 32 KB, use PGSQL_Execute instead. Returns an error code (Longint) that is used with all commands that work on the query result."
+ },
+ {
+  "name": "PGSQL_GetValues",
+  "signature": "PGSQL_GetValues (resID; fieldIndex; columnArray; startRow; rowCount)",
+  "return": null,
+  "params": [
+   {
+    "name": "resID",
+    "type": "Longint",
+    "dir": "\u2192",
+    "desc": "Result ID returned by PGSQL_Execute"
+   },
+   {
+    "name": "fieldIndex",
+    "type": "Integer",
+    "dir": "\u2192",
+    "desc": "Field index"
+   },
+   {
+    "name": "columnArray",
+    "type": "Array",
+    "dir": "\u2190",
+    "desc": "Array bound to the column data"
+   },
+   {
+    "name": "startRow",
+    "type": "Longint",
+    "dir": "\u2194",
+    "desc": "Row number from which column data is returned (default 0); returns the actual first row transferred"
+   },
+   {
+    "name": "rowCount",
+    "type": "Longint",
+    "dir": "\u2194",
+    "desc": "Maximum number of rows expected; returns the actual number of rows transferred"
+   }
+  ],
+  "result": null,
+  "description": "The PGSQL_GetValues command executes a bind between a PostgreSQL column data in a database cursor (selection) and a 4D array. You can detemine the maximum returned rows or from which row number the cursor will start to return data. The PGSQL_GetValues mechanism is 40 times faster than the usual process (in a 4D loop)."
+ }
+]

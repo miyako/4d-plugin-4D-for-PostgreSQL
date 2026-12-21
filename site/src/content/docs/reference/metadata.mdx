@@ -1,0 +1,168 @@
+---
+title: "Command reference: Result metadata"
+description: "fields, rows, types and NULL flags — signatures, parameters and behavior of the PGSQL_* commands in this group."
+sidebar:
+  order: 3
+editUrl: false
+---
+
+The 10 commands of the *Result metadata* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures and behavior notes reflect this implementation — see [COMPATIBILITY.md](../../docs/compatibility/) for decisions and pinned tests.
+
+### `PGSQL_GetFieldCount`
+
+`PGSQL_GetFieldCount(resID: Longint; fieldCount: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `fieldCount` | Longint | ← Number of fields in the result |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetFieldCount command gives the number of fields that are found in the result set returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQnfields`.
+
+### `PGSQL_GetFieldName`
+
+`PGSQL_GetFieldName(resID: Longint; fieldIndex: Longint; fieldName: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `fieldIndex` | Longint | → Field index in the result set (0 based) |
+| `fieldName` | Text | ← Field name |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetFieldName command gives the name of the field specified by the index of this field in the result set returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQfname`.
+
+### `PGSQL_GetRowCount`
+
+`PGSQL_GetRowCount(resID: Longint; rowCount: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowCount` | Longint | ← Number of rows in the result set |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetRowCount command gives the number of rows present in the result set (for example, following a SQL SELECT statement) returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQntuples`.
+
+### `PGSQL_GetFieldIndex`
+
+`PGSQL_GetFieldIndex(resID: Longint; fieldName: Text; fieldIndex: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `fieldName` | Text | → Field name |
+| `fieldIndex` | Longint | ← Field index in the result set |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetFieldIndex command gives the index of the fieldName field in the result set returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error. fieldIndex is 0 based.
+
+**In this implementation:** `PQfnumber` (libpq's quoting/case rules). Not found → `PGSQL_ERR_INVALID_FIELD` and −1.
+
+### `PGSQL_GetFieldType`
+
+`PGSQL_GetFieldType(resID: Longint; fieldIndex: Longint; fieldType: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `fieldIndex` | Longint | → Field index in the result set |
+| `fieldType` | Longint | ← Field type |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetFieldType command gives the type of the field at the fieldIndex index in the result set returned by PGSQL_Execute. It returns an error code (Longint) where 0 means no error. fieldIndex is 0 based.
+
+**In this implementation:** `PQftype`, the type OID, as a bit-reinterpreted Longint (see [OIDs](#oids)).
+
+### `PGSQL_GetFieldMod`
+
+`PGSQL_GetFieldMod(resID: Longint; fieldIndex: Longint; fieldMod: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `fieldIndex` | Longint | → Field index in the result set |
+| `fieldMod` | Longint | ← Type-specific modification data |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetFieldMod command gives the type-specific modification data of the field associated with the given field index. It returns an error code (Longint) where 0 means no error. fieldIndex is 0 based.
+
+**In this implementation:** `PQfmod` (−1 when not applicable).
+
+### `PGSQL_GetFieldSize`
+
+`PGSQL_GetFieldSize(resID: Longint; fieldIndex: Longint; fieldSize: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `fieldIndex` | Longint | → Field index in the result set |
+| `fieldSize` | Longint | ← Field size |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetFieldSize command gives the space allocated for this field in a database tuple; in other words, the size of the server's binary representation of the data type. -1 is returned if the field is variable size. It returns an error code (Longint) where 0 means no error. fieldIndex is 0 based.
+
+**In this implementation:** `PQfsize`: negative for variable-length types, as in libpq.
+
+### `PGSQL_IsBinaryTuples`
+
+`PGSQL_IsBinaryTuples(resID: Longint; isBinary: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `isBinary` | Longint | ← Binary or ASCII data |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_IsBinaryTuples command returns 1 in the isBinary parameter if the result set contains binary tuple data and 0 if it contains ASCII data. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** 1 for binary tuples (binary cursors), 0 for text.
+
+### `PGSQL_IsFieldDataNull`
+
+`PGSQL_IsFieldDataNull(resID: Longint; rowIndex: Longint; fieldIndex: Longint; isNull: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `isNull` | Longint | ← Contains null |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_IsFieldDataNull command gives 1 if the field contains a NULL; 0 if it contains a non-null value. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based.
+
+**In this implementation:** 1 for SQL NULL, 0 otherwise.
+
+### `PGSQL_GetFieldLength`
+
+`PGSQL_GetFieldLength(resID: Longint; rowIndex: Longint; fieldIndex: Longint; fieldLength: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `fieldLength` | Longint | ← Field length |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetFieldLength command gives the actual data length for the particular data value; that is, the size of the object pointed to by the PGSQL_Get[TYPE]Value command .
+
+**In this implementation:** `PQgetlength`: bytes of the wire value, not characters.

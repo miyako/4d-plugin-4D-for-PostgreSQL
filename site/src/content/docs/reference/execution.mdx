@@ -1,0 +1,125 @@
+---
+title: "Command reference: Execution"
+description: "run SQL and read result status — signatures, parameters and behavior of the PGSQL_* commands in this group."
+sidebar:
+  order: 2
+editUrl: false
+---
+
+The 7 commands of the *Execution* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures and behavior notes reflect this implementation — see [COMPATIBILITY.md](../../docs/compatibility/) for decisions and pinned tests.
+
+### `PGSQL_Execute`
+
+`PGSQL_Execute(connID: Longint; sqlQuery: Text) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `sqlQuery` | Text | → SQL statement |
+
+**Returns:** Result ID
+
+The PGSQL_Execute command executes the SQL statement and returns a result ID (Longint) that is used with all commands that works on the query result.
+
+**In this implementation:** `PQexec`. Returns a result ID for every server response, **including SQL errors** (status `PGRES_FATAL_ERROR`, read with `PGSQL_GetResultErrorMess`). Returns 0 only when no result could be produced (unknown connection, connection lost, text with NUL or an unpaired surrogate); the reason is in `PGSQL_GetLastConnError(connID)`.
+
+### `PGSQL_ExecuteWithBlob`
+
+`PGSQL_ExecuteWithBlob(connID: Longint; blobedQuery: Blob) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `blobedQuery` | Blob | → SQL or PL/pgSQL Query As blob |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_ExecuteWithBlob command executes a SQL query passed in a Blob parameter. The main interest of this routine compared to PGSQLExecute is that using a Blob, you can pass queries that contain more than 32 KB of data. If you don’t expect to use queries longer than 32 KB, use PGSQL_Execute instead. Returns an error code (Longint) that is used with all commands that work on the query result.
+
+**In this implementation:** Same as `PGSQL_Execute`, with the SQL as UTF-8 bytes in a BLOB. A UTF-8 BOM and trailing NUL bytes are accepted and removed. Invalid UTF-8 or an embedded NUL returns 0.
+
+### `PGSQL_CloseResult`
+
+`PGSQL_CloseResult(resID: Longint)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+
+The PGSQL_CloseResult command closes the result set returned by PGSQL_Execute. You must use it once you no longer need to deal with a result set.
+
+**In this implementation:** Frees the result. Unknown IDs are ignored.
+
+### `PGSQL_GetAffectedRows`
+
+`PGSQL_GetAffectedRows(resID: Longint; affectedRows: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `affectedRows` | Longint | ← Number of rows affected by query execution |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetAffectedRows command gives the number of rows which have been affected by the last query execution (for example, DELETE sql statement). It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQcmdTuples`; 0 when the command reports no count. More than 2³¹−1 → `PGSQL_ERR_OVERFLOW`.
+
+### `PGSQL_GetLastCmdStatus`
+
+`PGSQL_GetLastCmdStatus(resID: Longint; lastCmdStatus: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `lastCmdStatus` | Text | ← Status of the last command executed |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetLastCmdStatus command gives the status (String) of the last command executed. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQcmdStatus`, e.g. `INSERT 0 1`.
+
+### `PGSQL_GetResultStatus`
+
+`PGSQL_GetResultStatus(resID: Longint; resultStatus: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `resultStatus` | Text | ← Status of the result |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetResultStatus command gives the result status of the command. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** Status name; see [Result status names](#result-status-names).
+
+### `PGSQL_GetResultErrorMess`
+
+`PGSQL_GetResultErrorMess(resID: Longint; errorMess: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `errorMess` | Text | ← Error message |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetResultErrorMess command gives the error message of a command that fails to execute. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQresultErrorMessage` (empty when the result is not an error).
+
+## Result status names
+
+`PGSQL_GetResultStatus` reports one of the eight names of the 2004 guide —
+`PGRES_EMPTY_QUERY`, `PGRES_COMMAND_OK`, `PGRES_TUPLES_OK`, `PGRES_COPY_OUT`,
+`PGRES_COPY_IN`, `PGRES_BAD_RESPONSE`, `PGRES_NONFATAL_ERROR`,
+`PGRES_FATAL_ERROR` — or, for statuses added by later libpq versions, libpq's
+own `PGRES_*` name (`PGRES_UNKNOWN_STATUS` otherwise). An SQL error is a normal
+result with status `PGRES_FATAL_ERROR`, not a 0 return.
+
+**COPY.** `COPY … TO STDOUT` and `COPY … FROM STDIN` return `PGRES_COPY_OUT` /
+`PGRES_COPY_IN`, but there is no command to transfer COPY data: COPY OUT data is
+read and discarded, COPY IN is aborted, and the connection stays usable. Use
+`COPY … TO/FROM 'file'`, `INSERT`, or Large Objects instead.

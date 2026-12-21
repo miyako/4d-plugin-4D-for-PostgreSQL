@@ -1,0 +1,27 @@
+---
+title: "Command reference: Registration"
+description: "PGSQL_Register — signatures, parameters and behavior of the PGSQL_* commands in this group."
+sidebar:
+  order: 8
+editUrl: false
+---
+
+The 1 command of the *Registration* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures and behavior notes reflect this implementation — see [COMPATIBILITY.md](../../docs/compatibility/) for decisions and pinned tests.
+
+### `PGSQL_Register`
+
+`PGSQL_Register(serialNum: Text) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `serialNum` | Text | → Serial number |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_Register command validates your serial number. It returns 0 for a valid number and 10999 for an invalid number (in which case you switch to demo mode). This routine will be changed at a later date in order to take Windows serial numbers into account. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** **[decision, pending product-owner approval]** Always returns 0. There is no demo mode and no serial validation. `PGSQL_REGISTER_INVALID` (10999) is defined for code that tests the legacy value but is never returned.
+
+`PGSQL_Register` always returns 0: there is no demo mode and no serial
+validation. `PGSQL_REGISTER_INVALID` (10999) remains defined for code that
+tests the legacy value but is never returned.

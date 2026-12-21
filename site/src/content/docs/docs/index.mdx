@@ -12,6 +12,16 @@ import { href } from '../../../components/url';
 import data from '../../../generated/site.json';
 
 <div class="ct-grid">
+  <a class="ct-card" href={href('guide/')}>
+    <span class="ct-icon"><Icon name="book" /></span>
+    <h3>User guide</h3>
+    <p>Connecting, queries and results, Large Objects and error handling — the workflow from connect to close.</p>
+  </a>
+  <a class="ct-card" href={href('reference/connection/')}>
+    <span class="ct-icon"><Icon name="code" /></span>
+    <h3>Command reference</h3>
+    <p>All 48 <code>PGSQL_*</code> commands with signatures, parameters and behavior, grouped like the manifest.</p>
+  </a>
   <a class="ct-card" href={href('docs/compatibility/')}>
     <span class="ct-icon"><Icon name="layers" /></span>
     <h3>Compatibility</h3>

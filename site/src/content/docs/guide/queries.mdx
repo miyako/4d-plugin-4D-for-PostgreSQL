@@ -1,0 +1,83 @@
+---
+title: Queries and results
+description: "PGSQL_Execute, result statuses, metadata commands, typed value getters, NULL handling and PGSQL_GetValues bulk reads."
+---
+
+## Executing
+
+`PGSQL_Execute(connID; sqlQuery)` sends the statement with `PQexec` and returns
+a **result ID** for every server response — including SQL errors. Check the
+status before reading:
+
+```4d
+$res:=PGSQL_Execute($conn; "UPDATE customers SET name='Acme' WHERE id=42")
+$err:=PGSQL_GetResultStatus($res; $status)
+If ($status="PGRES_COMMAND_OK")
+	$err:=PGSQL_GetAffectedRows($res; $affected)   // 1
+	$err:=PGSQL_GetLastCmdStatus($res; $cmd)       // "UPDATE 1"
+Else
+	$err:=PGSQL_GetResultErrorMess($res; $message) // the server's message
+End if
+PGSQL_CloseResult($res)
+```
+
+`PGSQL_Execute` returns 0 only when no result could be produced at all (unknown
+connection, lost connection, text with an embedded NUL or unpaired surrogate);
+the reason is then in `PGSQL_GetLastConnError(connID)`. `PGSQL_ExecuteWithBlob`
+takes the SQL as UTF-8 bytes in a BLOB — useful for statements too large or too
+binary for a Text variable.
+
+## Statuses
+
+`PGSQL_GetResultStatus` returns one of the eight names of the 2004 guide
+(`PGRES_TUPLES_OK`, `PGRES_COMMAND_OK`, `PGRES_FATAL_ERROR`, …) or libpq's own
+name for newer statuses. There is no success-by-default: always compare.
+
+## Metadata
+
+Before reading values, the metadata commands describe the result:
+
+| Command | Gives you |
+|---|---|
+| `PGSQL_GetFieldCount` / `PGSQL_GetRowCount` | Columns and rows in the result |
+| `PGSQL_GetFieldName` / `PGSQL_GetFieldIndex` | Name ↔ zero-based index |
+| `PGSQL_GetFieldType` / `GetFieldMod` / `GetFieldSize` | Type OID, type modifier, wire size |
+| `PGSQL_IsBinaryTuples` / `PGSQL_IsFieldDataNull` / `GetFieldLength` | Binary cursor?, NULL?, byte length |
+
+## Typed values
+
+Ten getters read one field of one row — `(resID; rowIndex; fieldIndex; value)`:
+
+`PGSQL_GetStringValue`, `PGSQL_GetTextValue`, `PGSQL_GetIntegerValue`,
+`PGSQL_GetLongintValue`, `PGSQL_GetRealValue`, `PGSQL_GetDateValue`,
+`PGSQL_GetTimeValue` (hour/min/sec), `PGSQL_GetBooleanValue`,
+`PGSQL_GetOIDValue` and `PGSQL_GetByteaValue`.
+
+```4d
+$err:=PGSQL_GetRowCount($res; $rows)
+For ($r; 0; $rows - 1)
+	$err:=PGSQL_GetLongintValue($res; $r; 0; $id)
+	$err:=PGSQL_GetStringValue($res; $r; 1; $name)
+	// …
+End for
+```
+
+Rules that differ from naive expectations:
+
+- **NULL is an error, not an empty value**: typed getters return
+  `PGSQL_ERR_NULL_VALUE`. Test `PGSQL_IsFieldDataNull` first when NULL is
+  possible.
+- **Dates** need ISO output — PostgreSQL's default `DateStyle`; years 1…9999,
+  fractional seconds truncated. Set `options=-c datestyle=ISO` otherwise.
+- **Binary cursors** decode natively for common types; other binary types
+  return `PGSQL_ERR_CONVERSION` — cast or use a text cursor.
+- Parsing always uses the **C locale** — no locale dependence.
+- `PGSQL_GetOIDValue`/`PGSQL_GetByteaValue` keep the legacy **field-before-row**
+  parameter order — see [Bytea and OID](../../reference/bytea/).
+
+## Bulk reads
+
+For reports and imports, `PGSQL_GetValues` fills a whole 4D array for one field
+in a single call — Integer, Longint, Real, Date, Text and Boolean arrays,
+with paging via `startRow`/`rowCount`. See
+[Bulk retrieval](../../reference/bulk/) for the exact contract.

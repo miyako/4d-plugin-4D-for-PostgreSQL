@@ -1,0 +1,142 @@
+---
+title: "Command reference: Typed values"
+description: "read field values as 4D types — signatures, parameters and behavior of the PGSQL_* commands in this group."
+sidebar:
+  order: 4
+editUrl: false
+---
+
+The 8 commands of the *Typed values* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures and behavior notes reflect this implementation — see [COMPATIBILITY.md](../../docs/compatibility/) for decisions and pinned tests.
+
+### `PGSQL_GetStringValue`
+
+`PGSQL_GetStringValue(resID: Longint; rowIndex: Longint; fieldIndex: Longint; stringValue: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `stringValue` | Text | ← Value returned (String) |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetStringValue command gives the field value of the string type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based.
+
+### `PGSQL_GetIntegerValue`
+
+`PGSQL_GetIntegerValue(resID: Longint; rowIndex: Longint; fieldIndex: Longint; integerValue: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `integerValue` | Longint | ← Value returned (Integer) |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetIntegerValue command gives the field value of the integer type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based.
+
+### `PGSQL_GetLongintValue`
+
+`PGSQL_GetLongintValue(resID: Longint; rowIndex: Longint; fieldIndex: Longint; longintValue: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `longintValue` | Longint | ← Value returned (Longint) |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetLongintValue command gives the field value of the Longint type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based.
+
+### `PGSQL_GetRealValue`
+
+`PGSQL_GetRealValue(resID: Longint; rowIndex: Longint; fieldIndex: Longint; realValue: Real←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `realValue` | Real | ← Value returned (Real) |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetRealValue command gives the field value of the Real type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based.
+
+### `PGSQL_GetDateValue`
+
+`PGSQL_GetDateValue(resID: Longint; rowIndex: Longint; fieldIndex: Longint; dateValue: Date←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `dateValue` | Date | ← Value returned (Date) |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetDateValue command gives the field value of the Date type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based.
+
+### `PGSQL_GetTimeValue`
+
+`PGSQL_GetTimeValue(resID: Longint; rowIndex: Longint; fieldIndex: Longint; hourValue: Longint←; minValue: Longint←; secValue: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `hourValue` | Longint | ← Hour part of the time |
+| `minValue` | Longint | ← Minutes part of the time |
+| `secValue` | Longint | ← Seconds part of the time |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetTimeValue command gives the field value (hour, minutes, seconds) for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based.
+
+### `PGSQL_GetTextValue`
+
+`PGSQL_GetTextValue(resID: Longint; rowIndex: Longint; fieldIndex: Longint; textValue: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `textValue` | Text | ← Value returned (Text) |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetTextValue command gives the field value of the Text type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based.
+
+### `PGSQL_GetBooleanValue`
+
+`PGSQL_GetBooleanValue(resID: Longint; rowIndex: Longint; fieldIndex: Longint; booleanValue: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `rowIndex` | Longint | → Row index |
+| `fieldIndex` | Longint | → Field index |
+| `booleanValue` | Longint | ← Value returned (0 is False/1 is True) |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetBooleanValue command gives the field value of the Boolean type for a field index, at a row index. It returns an error code (Longint) where 0 means no error. fieldIndex and rowIndex are 0 based.
+
+## Reading values
+
+All typed getters take `(resID; rowIndex; fieldIndex; value)` with zero-based
+indexes. SQL NULL returns `PGSQL_ERR_NULL_VALUE` with the empty output — check
+`PGSQL_IsFieldDataNull` when the distinction matters. Dates need ISO output
+(PostgreSQL's default `DateStyle`); set `options=-c datestyle=ISO` otherwise.
+Years are 1…9999 and fractional seconds are truncated. Text parsing always uses
+the C locale. Binary-format results (binary cursors) decode natively for the
+common types; anything else returns `PGSQL_ERR_CONVERSION` — use a text cursor
+or a cast.

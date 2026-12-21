@@ -1,0 +1,113 @@
+---
+title: "Command reference: Large Objects"
+description: "create, import, export and remove large objects — signatures, parameters and behavior of the PGSQL_* commands in this group."
+sidebar:
+  order: 6
+editUrl: false
+---
+
+The 6 commands of the *Large Objects* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures and behavior notes reflect this implementation — see [COMPATIBILITY.md](../../docs/compatibility/) for decisions and pinned tests.
+
+### `PGSQL_CreateLOB`
+
+`PGSQL_CreateLOB(connID: Longint; mode: Longint) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `mode` | Longint | → Rights mode |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_CreateLOB command creates an empty large object and returns its objectID. Codes for modes are as follows: 0 – Read and Write 1 – Read only 2 – Write only
+
+**In this implementation:** **[decision]** Returns the new object's OID, or **0 on failure** (0 is `InvalidOid`). `mode` 0/1/2 = `PGSQL_LOB_READ_WRITE`/`READ_ONLY`/`WRITE_ONLY`; other values fail.
+
+### `PGSQL_ImportLOB`
+
+`PGSQL_ImportLOB(connID: Longint; filePath: Text; objectID: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `filePath` | Text | → File path of the doc you want to import |
+| `objectID` | Longint | ← Large object reference |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_ImportLOB command imports the document data referenced by filePath and returns the Object ID that references the LOB in the Large Object System table. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** Creates an object from a local file.
+
+### `PGSQL_ExportLOB`
+
+`PGSQL_ExportLOB(connID: Longint; filePath: Text; objectID: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `filePath` | Text | → File path of the doc you want to import |
+| `objectID` | Longint | ← Large object reference |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_ExportLOB command exports the binary data referenced by objectID in the file indicated by filePath. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** Writes an object to a local file; the file is removed if the export fails.
+
+### `PGSQL_GetLOBData`
+
+`PGSQL_GetLOBData(connID: Longint; objectID: Longint; lobData: Blob←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `objectID` | Longint | → Large object reference |
+| `lobData` | Blob | ← Blob returned |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetLOBData command gets the binary data referenced by objectID in the lobData (4D Blob) parameter. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** Reads the whole object. Larger than 2³¹−1 bytes → `PGSQL_ERR_OVERFLOW` (never truncated).
+
+### `PGSQL_SetLOBData`
+
+`PGSQL_SetLOBData(connID: Longint; objectID: Longint; lobData: Blob) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `objectID` | Longint | → Large object reference |
+| `lobData` | Blob | → Inserted Blob |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_SetLOBData command sets the lobData (4D Blob) into the Large Object referenced by objectID. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** Replaces the whole content (truncate to 0, then write).
+
+### `PGSQL_RemoveLOB`
+
+`PGSQL_RemoveLOB(connID: Longint; objectID: Longint) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `objectID` | Longint | → Large object reference |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_RemoveLOB command removes the Large Object referenced by objectID from the Large Objects System Table. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `lo_unlink`.
+
+## Transactions
+
+Large Object descriptors are only valid inside a transaction. When the
+connection is idle, each command runs in its own transaction (`BEGIN`, the
+operation, `COMMIT`/`ROLLBACK`). Inside a transaction you opened with
+`PGSQL_Execute($c; "BEGIN")`, commands never commit or roll back — your work is
+never committed behind your back. Import and export run on the **client**
+machine. Data moves in 256 KiB chunks with 64-bit offsets. See
+[COMPATIBILITY.md](../../docs/compatibility/#large-object-transactions).

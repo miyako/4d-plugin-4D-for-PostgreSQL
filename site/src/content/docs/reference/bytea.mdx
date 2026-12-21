@@ -1,0 +1,81 @@
+---
+title: "Command reference: Bytea and OID"
+description: "binary data and object identifiers — signatures, parameters and behavior of the PGSQL_* commands in this group."
+sidebar:
+  order: 5
+editUrl: false
+---
+
+The 4 commands of the *Bytea and OID* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures and behavior notes reflect this implementation — see [COMPATIBILITY.md](../../docs/compatibility/) for decisions and pinned tests.
+
+### `PGSQL_GetOIDValue`
+
+`PGSQL_GetOIDValue(resID: Longint; fieldIndex: Longint; rowIndex: Longint; objectValue: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `fieldIndex` | Longint | → Field index |
+| `rowIndex` | Longint | → Row index |
+| `objectValue` | Longint | ← Object ID value |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetOIDValue command gets the Large Object Id corresponding to the field index and row index passed as parameters. The OID value (basically a Longint) is returned in the value parameter and can be used in other Large Object routines. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** **Legacy order kept: field before row.** Unsigned OID as a bit-reinterpreted Longint.
+
+### `PGSQL_GetByteaValue`
+
+`PGSQL_GetByteaValue(resID: Longint; fieldIndex: Longint; rowIndex: Longint; byteaValue: Blob←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `resID` | Longint | → Result ID returned by PGSQL_Execute |
+| `fieldIndex` | Longint | → Field index |
+| `rowIndex` | Longint | → Row index |
+| `byteaValue` | Blob | ← Bytea value as a 4D Blob |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetByteaValue command gets the Bytea value corresponding to the field index and row index passed as parameters. The Bytea value (basically a binary data) is returned as a 4D Blob datatype. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** **Legacy order kept: field before row.** Text results are decoded with `PQunescapeBytea` (hex and escape formats); binary results are copied as is.
+
+### `PGSQL_EscapeBytea`
+
+`PGSQL_EscapeBytea(byteaToEscape: Blob; escapedBytea: Blob←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `byteaToEscape` | Blob | → Pure Bytea value |
+| `escapedBytea` | Blob | ← Escaped Bytea value |
+
+The PGSQL_EscapeBytea command passes a 4D Blob that contains pure Bytea value and returns another 4D Blob containing an escaped version of the Bytea value. This way the returned value can be used in a PGSQL_Execute function.
+
+**In this implementation:** **[decision]** Hex format: `\x` followed by two lowercase hex digits per byte. No function result.
+
+### `PGSQL_UnescapeBytea`
+
+`PGSQL_UnescapeBytea(byteaToUnescape: Blob; unescapedBytea: Blob←)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `byteaToUnescape` | Blob | → Escaped Bytea value |
+| `unescapedBytea` | Blob | ← Pure Bytea value |
+
+The PGSQL_UnescapeBytea command passes a 4D Blob that contains an unescaped Bytea value and returns another 4D Blob containing a pure Bytea value.
+
+**In this implementation:** `PQunescapeBytea`: accepts the hex format and the older escape format. No function result.
+
+## Order and format notes
+
+`PGSQL_GetOIDValue` and `PGSQL_GetByteaValue` keep the legacy parameter order
+**field before row**: `(resID; fieldIndex; rowIndex; value)` — the opposite of
+the typed getters. OIDs are unsigned 32-bit values passed bit-for-bit: above
+2³¹−1 they appear as negative Longints and are accepted back unchanged.
+
+`PGSQL_EscapeBytea` always produces the hex format `\x…` for standard
+(`'…'`) literals — deterministic, unlike the legacy plug-in. See
+[COMPATIBILITY.md](../../docs/compatibility/#bytea-and-oid) for the full
+rationale.

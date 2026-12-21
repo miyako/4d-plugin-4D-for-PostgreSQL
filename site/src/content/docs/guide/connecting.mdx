@@ -1,0 +1,64 @@
+---
+title: Connecting
+description: "PGSQL_Connect's seven parameters, libpq connection strings, environment fallbacks, TLS and the connect timeout."
+---
+
+`PGSQL_Connect(host; port; options; tty; database; user; password)` returns a
+connection ID (Longint) or **0 on failure**. The diagnostic is per calling
+process: after a failure, `PGSQL_GetLastConnError(0)` returns the message —
+pass the connection ID once connected.
+
+## The seven parameters
+
+| Parameter | Maps to | Notes |
+|---|---|---|
+| `host` | `host` | Server address (IP or DNS). Empty = libpq fallbacks. |
+| `port` | `port` | Port number as text; empty = libpq default 5432. |
+| `options` | `options` | Server options, e.g. `-c search_path=app`. |
+| `tty` | — | **Ignored**: libpq has not used `tty` since PostgreSQL 7.4. |
+| `database` | `dbname` | Database name **or a full connection string / URI**. |
+| `user` | `user` | PostgreSQL user. |
+| `password` | `password` | Password; prefer `PGPASSFILE` or a service file. |
+
+Empty or all-blank parameters mean "not specified", so libpq's usual fallbacks
+apply: `PGHOST`, `PGUSER`, `PGSSLMODE` and friends, the service file
+(`PGSERVICE`) and the password file.
+
+## Connection strings
+
+The `database` parameter accepts everything libpq understands — this is how you
+reach TLS, timeouts and less common options:
+
+```4d
+// TLS with certificate verification
+$conn:=PGSQL_Connect(""; ""; ""; ""; \
+  "host=db.example.com dbname=app sslmode=verify-full sslrootcert=/path/root.crt"; \
+  "app_user"; $password)
+
+// Or a URI
+$conn:=PGSQL_Connect(""; ""; ""; ""; \
+  "postgresql://app_user@db.example.com:5432/app?sslmode=require"; ""; "")
+```
+
+Settings in the connection string are applied first, then overridden by the
+non-empty separate parameters. `client_encoding` is always forced to `UTF8`
+and `fallback_application_name` is `4D for PostgreSQL`.
+
+## Timeouts
+
+`connect_timeout` defaults to **30 seconds** (libpq's own default is to wait
+indefinitely, which would freeze a cooperative 4D process). Change it with
+`connect_timeout=N` in the connection string or `PGCONNECT_TIMEOUT`.
+
+## Inspecting a connection
+
+`PGSQL_GetDbName`, `PGSQL_GetUserName`, `PGSQL_GetHostname`, `PGSQL_GetPortNum`,
+`PGSQL_GetOptions` and `PGSQL_GetConnStatus` report what libpq is using;
+`PGSQL_GetConnStatus` returns `PGSQL_CONNECTION_OK` (0) or
+`PGSQL_CONNECTION_BAD` (1). `PGSQL_ResetConn` re-runs `PQreset` with the
+original parameters — and **invalidates all of the connection's result IDs**,
+so read your results first.
+
+`PGSQL_GetPassword` is disabled in default builds and returns
+`PGSQL_ERR_UNSUPPORTED`; see the
+[compatibility matrix](../../docs/compatibility/#ambiguity-register).

@@ -1,0 +1,186 @@
+---
+title: "Command reference: Connection"
+description: "connect, close, reset and inspect connections — signatures, parameters and behavior of the PGSQL_* commands in this group."
+sidebar:
+  order: 1
+editUrl: false
+---
+
+The 11 commands of the *Connection* group, in manifest order. Parameter descriptions come from the 2004 reference guide; signatures and behavior notes reflect this implementation — see [COMPATIBILITY.md](../../docs/compatibility/) for decisions and pinned tests.
+
+### `PGSQL_Connect`
+
+`PGSQL_Connect(host: Text; port: Text; options: Text; tty: Text; database: Text; user: Text; password: Text) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `host` | Text | → Host address |
+| `port` | Text | → Port number |
+| `options` | Text | → Connection options |
+| `tty` | Text | → File or tty to get debug output from back end |
+| `database` | Text | → Database name |
+| `user` | Text | → User name |
+| `password` | Text | → Password |
+
+**Returns:** Connection ID
+
+The PGSQL_Connect command connects to the specified database and returns a connection ID (Longint) that is used during the connection session.
+
+**In this implementation:** Returns a connection ID, or 0 on failure. See [Connect](#connect).
+
+### `PGSQL_Close`
+
+`PGSQL_Close(connID: Longint)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+
+The PGSQL_Close command closes a regular connection session with the connection ID that was returned by the PGSQL_Connect command.
+
+**In this implementation:** Closes the connection and invalidates all its result IDs. Unknown IDs are ignored.
+
+### `PGSQL_ResetConn`
+
+`PGSQL_ResetConn(connID: Longint)`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+
+The PGSQL_ResetConn command performs a new connection with the same connection parameters used in the last PGSQL_Connect.
+
+**In this implementation:** `PQreset` with the original parameters. Invalidates all the connection's result IDs. Failure is reported by `PGSQL_GetConnStatus`/`PGSQL_GetLastConnError`.
+
+### `PGSQL_GetDbName`
+
+`PGSQL_GetDbName(connID: Longint; dbName: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `dbName` | Text | ← Current database name |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetDbName command gives the name of the current database. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQdb`.
+
+### `PGSQL_GetUserName`
+
+`PGSQL_GetUserName(connID: Longint; userName: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `userName` | Text | ← Current user name |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetUserName command gives the name of the current user. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQuser`.
+
+### `PGSQL_GetPassword`
+
+`PGSQL_GetPassword(connID: Longint; password: Text) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `password` | Text | → Current password |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetPassword command gives the name of the current password. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** **Disabled by default**: returns `PGSQL_ERR_UNSUPPORTED` and `""`. See [GetPassword](#ambiguity-register).
+
+### `PGSQL_GetHostname`
+
+`PGSQL_GetHostname(connID: Longint; hostName: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `hostName` | Text | ← Current host name |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetHostname command gives the name of the host. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQhost` (a socket directory for Unix-socket connections).
+
+### `PGSQL_GetPortNum`
+
+`PGSQL_GetPortNum(connID: Longint; portNum: Longint←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `portNum` | Longint | ← Current port number |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetPortNum command gives the current port number used. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQport` as a number; an empty port reports libpq's default 5432.
+
+### `PGSQL_GetOptions`
+
+`PGSQL_GetOptions(connID: Longint; options: Text←) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+| `options` | Text | ← Current connection options |
+
+**Returns:** Error code (where 0 means no error)
+
+The PGSQL_GetOptions command gives the current connection options. It returns an error code (Longint) where 0 means no error.
+
+**In this implementation:** `PQoptions`.
+
+### `PGSQL_GetConnStatus`
+
+`PGSQL_GetConnStatus(connID: Longint) : Longint`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+
+**Returns:** Current connection status
+
+The PGSQL_GetConnStatus command returns the current connection status (Longint): • 0 = CONNECTION_OK. • 1 = CONNECTION_BAD.
+
+**In this implementation:** `PGSQL_CONNECTION_OK` (0) or `PGSQL_CONNECTION_BAD` (1); the value is libpq's `ConnStatusType`. Unknown IDs report `PGSQL_CONNECTION_BAD`.
+
+### `PGSQL_GetLastConnError`
+
+`PGSQL_GetLastConnError(connID: Longint) : Text`
+
+| Parameter | Type | Description |
+|---|---|---|
+| `connID` | Longint | → Connection ID returned by PGSQL_Connect |
+
+**Returns:** Last connection error message
+
+The PGSQL_GetLastConnError command returns the last connection error message (String).
+
+**In this implementation:** Latest diagnostic for the connection; with `connID` 0, the message of the last failed `PGSQL_Connect` **in the calling 4D process**. Unknown IDs return `"invalid connection ID"`.
+
+## Connecting
+
+`PGSQL_Connect` maps its seven parameters onto libpq's `PQconnectdbParams`:
+`database` may be a full connection string (`host=… sslmode=verify-full`) or a
+`postgresql://` URI, and its settings are applied first, then overridden by the
+non-empty separate parameters. Empty parameters fall back to the environment,
+the service file and the password file. `client_encoding` is always `UTF8`,
+`connect_timeout` defaults to 30 seconds, and a failed connect returns 0 with
+the diagnostic read per calling process by `PGSQL_GetLastConnError(0)`. See
+[SECURITY.md](../../docs/security/) for TLS.
+
+`PGSQL_GetPassword` is disabled in default builds and returns
+`PGSQL_ERR_UNSUPPORTED`; see the
+[compatibility matrix](../../docs/compatibility/#ambiguity-register).

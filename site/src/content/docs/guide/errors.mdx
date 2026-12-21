@@ -1,0 +1,62 @@
+---
+title: Errors
+description: "PGSQL_ERR_* codes, connection and result diagnostics, and the behavior differences that matter when porting legacy code."
+---
+
+## Two kinds of failure
+
+- **Handle commands** (`PGSQL_Connect`, `PGSQL_Execute`,
+  `PGSQL_ExecuteWithBlob`, `PGSQL_CreateLOB`) return **0 on failure**, as in
+  the guide — no result or handle exists.
+- **Everything else** returns a `PGSQL_ERR_*` code where **0 is success** and
+  failures are negative.
+
+## Diagnostics
+
+- `PGSQL_GetLastConnError(connID)` — Text. With `connID` = 0 it returns the
+  message of the last failed `PGSQL_Connect` **in the calling 4D process**
+  (cooperative processes don't share diagnostics).
+- `PGSQL_GetResultErrorMess(resID)` — Text, the server's message for a failed
+  statement (empty when the result is not an error).
+
+## Error codes
+
+| Constant | Value | Meaning |
+|---|---:|---|
+| `PGSQL_OK` | 0 | Success |
+| `PGSQL_ERR_INVALID_CONNECTION` | −1 | Unknown or closed connection ID |
+| `PGSQL_ERR_INVALID_RESULT` | −2 | Unknown or freed result ID |
+| `PGSQL_ERR_INVALID_ROW` | −3 | Row index outside the result |
+| `PGSQL_ERR_INVALID_FIELD` | −4 | Field index outside the result, or name not found |
+| `PGSQL_ERR_INVALID_ARGUMENT` | −5 | Invalid argument or mode, unsupported array type, NUL in text |
+| `PGSQL_ERR_CONNECTION` | −6 | Connection broken or server unreachable |
+| `PGSQL_ERR_QUERY` | −7 | Server rejected a command the plug-in issued itself |
+| `PGSQL_ERR_CONVERSION` | −8 | Value cannot be read as the requested 4D type |
+| `PGSQL_ERR_NULL_VALUE` | −9 | The value is SQL NULL |
+| `PGSQL_ERR_OVERFLOW` | −10 | Value or size does not fit the 4D type |
+| `PGSQL_ERR_UNICODE` | −11 | Invalid UTF-8 from server or UTF-16 from 4D |
+| `PGSQL_ERR_BYTEA` | −12 | A bytea value cannot be decoded |
+| `PGSQL_ERR_LARGE_OBJECT` | −13 | Large Object operation or its transaction failed |
+| `PGSQL_ERR_FILE_IO` | −14 | Local file could not be opened, read, written or closed |
+| `PGSQL_ERR_UNSUPPORTED` | −15 | Operation unavailable (e.g. `PGSQL_GetPassword`) |
+| `PGSQL_ERR_INTERNAL` | −16 | Unexpected internal failure |
+| `PGSQL_ERR_OUT_OF_MEMORY` | −17 | Allocation failed |
+| `PGSQL_REGISTER_INVALID` | 10999 | Legacy registration value; never returned |
+
+On failure every output parameter is set to its empty value — outputs are
+never left half-written.
+
+## Porting checklist
+
+The known differences from the legacy plug-in, condensed — the full list is in
+[COMPATIBILITY.md](../../docs/compatibility/#known-differences-from-the-legacy-plug-in):
+
+- `PGSQL_Execute` returns a result ID whose status is `PGRES_FATAL_ERROR` for
+  SQL errors; code that tested `$res=0` must check the status instead.
+- Result IDs are invalidated by `PGSQL_Close` and `PGSQL_ResetConn`.
+- Text is Unicode end to end; remove manual encoding conversion. `SQL_ASCII`
+  databases holding non-UTF-8 bytes now fail with `PGSQL_ERR_UNICODE`.
+- `PGSQL_GetPassword` returns `PGSQL_ERR_UNSUPPORTED`.
+- `PGSQL_Register` always returns 0 — there is no demo mode.
+- `tty` is ignored; `connect_timeout` defaults to 30 seconds.
+- `PGSQL_EscapeBytea` returns the hex format `\x…` for standard `'…'` literals.

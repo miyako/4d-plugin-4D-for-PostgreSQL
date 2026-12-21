@@ -1,0 +1,78 @@
+---
+title: User guide
+description: "How to use 4D for PostgreSQL: connect, run queries, read results, work with Large Objects and handle errors."
+sidebar:
+  order: 0
+  label: Overview
+---
+
+import Icon from '../../../components/Icon.astro';
+import { href } from '../../../components/url';
+
+The plug-in gives 4D code direct access to PostgreSQL through the `PGSQL_*`
+commands of the 2006 plug-in, unchanged. This guide walks through the workflow;
+the [command reference](../reference/connection/) has every signature and the
+[compatibility matrix](../docs/compatibility/) records every behavior decision.
+
+Every session follows the same shape:
+
+1. **Connect** — `PGSQL_Connect` returns a connection ID, or 0 on failure.
+2. **Execute** — `PGSQL_Execute` returns a result ID for every server response,
+   including SQL errors.
+3. **Read** — check `PGSQL_GetResultStatus`, then use the metadata and typed
+   value commands.
+4. **Close** — `PGSQL_CloseResult`, then `PGSQL_Close`.
+
+```4d
+var $conn; $res; $status : Text
+
+$conn:=PGSQL_Connect("db.example.com"; "5432"; ""; ""; "app"; "app_user"; $password)
+If ($conn=0)
+	ALERT(PGSQL_GetLastConnError(0))  // the failed connect's message
+	return
+End if
+
+$res:=PGSQL_Execute($conn; "SELECT id, name FROM customers ORDER BY id")
+$err:=PGSQL_GetResultStatus($res; $status)
+If ($status="PGRES_TUPLES_OK")
+	// PGSQL_GetRowCount, PGSQL_GetFieldCount, typed getters, PGSQL_GetValues
+Else
+	// PGSQL_GetResultErrorMess for the server's message
+End if
+PGSQL_CloseResult($res)
+PGSQL_Close($conn)
+```
+
+## Topics
+
+<div class="ct-grid">
+  <a class="ct-card" href={href('guide/connecting/')}>
+    <span class="ct-icon"><Icon name="globe" /></span>
+    <h3>Connecting</h3>
+    <p>The seven parameters, connection strings, environment fallbacks, TLS and timeouts.</p>
+  </a>
+  <a class="ct-card" href={href('guide/queries/')}>
+    <span class="ct-icon"><Icon name="database" /></span>
+    <h3>Queries and results</h3>
+    <p>Executing SQL, result statuses, metadata, typed values, NULL and bulk reads.</p>
+  </a>
+  <a class="ct-card" href={href('guide/large-objects/')}>
+    <span class="ct-icon"><Icon name="layers" /></span>
+    <h3>Large Objects</h3>
+    <p>Storing and retrieving large binary objects, and their transaction rules.</p>
+  </a>
+  <a class="ct-card" href={href('guide/errors/')}>
+    <span class="ct-icon"><Icon name="shield" /></span>
+    <h3>Errors</h3>
+    <p>Error codes, diagnostics and the differences that matter when porting code.</p>
+  </a>
+</div>
+
+## Ground rules
+
+- All commands run in **cooperative processes** only (`threadSafe: false`).
+- Row and field indexes are **zero-based**.
+- Text crosses the boundary as UTF-16 ↔ UTF-8, strictly: invalid text is an
+  error (`PGSQL_ERR_UNICODE`), never mojibake.
+- Handle commands return **0 on failure**; everything else returns a
+  `PGSQL_ERR_*` code where 0 is success.

@@ -1,0 +1,49 @@
+---
+title: Large Objects
+description: "Storing and retrieving large binary objects with the six PGSQL_*LOB* commands, chunked 64-bit transfer and the transaction policy."
+---
+
+PostgreSQL Large Objects hold binary data too big for a row value comfortably —
+files, images, documents. Six commands cover the lifecycle:
+
+| Command | Does |
+|---|---|
+| `PGSQL_CreateLOB(connID; mode)` | Creates an empty object, returns its OID (0 on failure). `mode`: 0 read/write, 1 read-only, 2 write-only. |
+| `PGSQL_ImportLOB(connID; filePath; objectID←)` | Creates an object from a local file. |
+| `PGSQL_ExportLOB(connID; filePath; objectID)` | Writes an object to a local file; the file is removed if the export fails. |
+| `PGSQL_GetLOBData(connID; objectID; lobData←)` | Reads the whole object into a BLOB. |
+| `PGSQL_SetLOBData(connID; objectID; lobData)` | Replaces the whole content (truncate to 0, then write). |
+| `PGSQL_RemoveLOB(connID; objectID)` | Deletes the object (`lo_unlink`). |
+
+```4d
+var $oid : Longint
+$oid:=PGSQL_CreateLOB($conn; PGSQL_LOB_READ_WRITE)
+If ($oid<>0)
+	// fill $blob, then:
+	$err:=PGSQL_SetLOBData($conn; $oid; $blob)
+	$err:=PGSQL_ExportLOB($conn; "/tmp/export.bin"; $oid)
+	$err:=PGSQL_RemoveLOB($conn; $oid)
+End if
+```
+
+Data moves in 256 KiB chunks with 64-bit offsets, so objects larger than
+2 GiB are fine; `PGSQL_GetLOBData` refuses results over 2³¹−1 bytes with
+`PGSQL_ERR_OVERFLOW` rather than truncating. Import and export run on the
+**client** machine (libpq's `lo_import`/`lo_export` semantics, not the
+server-side SQL functions). File paths may be POSIX paths or, on macOS, HFS
+paths as 4D's document-path commands return them.
+
+## Transactions
+
+LOB descriptors are only valid inside a transaction. The plug-in's policy:
+
+- **Idle connection** — each LOB command runs in its own transaction:
+  `BEGIN`, the operation, `COMMIT` on success or `ROLLBACK` on failure.
+- **Your transaction** — opened with `PGSQL_Execute($c; "BEGIN")` — commands
+  run inside it and never commit or roll back: your work is never committed
+  behind your back.
+- **Aborted transaction** — commands fail with `PGSQL_ERR_LARGE_OBJECT`
+  without touching it.
+
+OIDs are unsigned 32-bit values passed bit-for-bit: above 2³¹−1 they appear as
+negative Longints and are accepted back unchanged. Only 0 means "no object".

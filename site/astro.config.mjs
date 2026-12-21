@@ -64,6 +64,21 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Guide',
+          items: [
+            { label: 'Overview', slug: 'guide' },
+            { label: 'Connecting', slug: 'guide/connecting' },
+            { label: 'Queries and results', slug: 'guide/queries' },
+            { label: 'Large Objects', slug: 'guide/large-objects' },
+            { label: 'Errors', slug: 'guide/errors' },
+          ],
+        },
+        {
+          label: 'Reference',
+          collapsed: true,
+          items: [{ autogenerate: { directory: 'reference' } }],
+        },
+        {
           label: 'Docs',
           items: [
             { label: 'Documentation home', slug: 'docs' },
