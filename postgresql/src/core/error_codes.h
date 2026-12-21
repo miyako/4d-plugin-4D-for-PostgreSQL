@@ -1,6 +1,6 @@
 // Error codes returned by the PGSQL_* compatibility commands.
 //
-// The 2006 reference guide only states that 0 means "no error". This
+// The 2004 reference guide only states that 0 means "no error". This
 // catalogue is the replacement's documented extension; see COMPATIBILITY.md.
 // The values are part of the public interface (they are published as 4D
 // constants in constants.xlf) and must never be renumbered.

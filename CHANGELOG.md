@@ -9,7 +9,7 @@ First clean-room implementation of the legacy `PGSQL_*` command set.
 
 ### Added
 
-- All 48 commands of the 2006 *4D for PostgreSQL* reference guide, with their
+- All 48 commands of the 2004 *4D for PostgreSQL* reference guide, with their
   names, parameter order and zero-based indexes.
 - Unicode (UTF-8 ↔ UTF-16) end to end, with strict validation.
 - Error-code catalogue (`PGSQL_ERR_*`) and constants for connection status and

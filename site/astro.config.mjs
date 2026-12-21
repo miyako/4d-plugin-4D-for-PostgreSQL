@@ -33,7 +33,7 @@ export default defineConfig({
     starlight({
       title: '4D for PostgreSQL',
       description:
-        'PostgreSQL for 4D: a clean-room replacement for the 2006 4D for PostgreSQL plug-in. All 48 PGSQL_* commands on a statically linked libpq 18 with OpenSSL and full Unicode, for macOS and Windows.',
+        'PostgreSQL for 4D: a clean-room replacement for the 2004 4D for PostgreSQL plug-in. All 48 PGSQL_* commands on a statically linked libpq 18 with OpenSSL and full Unicode, for macOS and Windows.',
       logo: { src: './src/assets/logo.svg', alt: '' },
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: data.github }],

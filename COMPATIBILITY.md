@@ -1,7 +1,7 @@
 # Compatibility
 
 This document records, for every legacy `PGSQL_*` command, the 4D signature this
-plug-in registers, its behavior, and where it differs from the 2006
+plug-in registers, its behavior, and where it differs from the 2004
 *4D for PostgreSQL* reference guide. It is also the ambiguity register required
 by the specification (§11): every point the guide leaves open has a written
 decision here, with the test that pins it.
@@ -37,7 +37,7 @@ isofunctional" claim is made. Nothing here was obtained by reverse engineering.
 
 ### "Integer" parameters
 
-The guide types many indexes and outputs as 4D **Integer** (16-bit in 2006).
+The guide types many indexes and outputs as 4D **Integer** (16-bit in 2004).
 In 4D v21, Integer and Longint variables are the same 32-bit type, and the SDK
 accesses both through `PA_GetLongParameter`/`PA_SetLongParameter`. **[decision]**
 every legacy Integer parameter is declared as Longint (`&L`). Existing code that
@@ -305,7 +305,7 @@ error code, as in the guide.
 | `PGSQL_ImportLOB` | OID output + error code. | As documented. | `engine_tests: large_objects` |
 | `PGSQL_ExecuteWithBlob` | Longint "error code" used with result commands. | Returns a result ID (0 on failure), like `PGSQL_Execute`. BLOB is UTF-8. | `adapter_tests: live_blobs_bytea_lob_and_execute_with_blob` |
 | `PGSQL_GetOIDValue`/`GetByteaValue` | Field before row. | Order preserved. | `engine_tests: typed_getters`, `binary_cursor_values`, 4D `test_live` |
-| `PGSQL_EscapeBytea` format | Unspecified (libpq of 2006: escape format). | Deterministic hex format; see [Bytea and OID](#bytea-and-oid). | `engine_tests: bytea_roundtrip_all_byte_values`, `adapter_tests: escape_unescape_bytea_blobs`, 4D `test_bytea` |
+| `PGSQL_EscapeBytea` format | Unspecified (libpq of 2004: escape format). | Deterministic hex format; see [Bytea and OID](#bytea-and-oid). | `engine_tests: bytea_roundtrip_all_byte_values`, `adapter_tests: escape_unescape_bytea_blobs`, 4D `test_bytea` |
 | `PGSQL_GetValues` | No result; two in/out parameters. | No result; failure signalled by `startRow` = −1. | `engine_tests: get_values_all_types_and_paging`, `adapter_tests: live_get_values_every_array_type` |
 | NULL conversion | Unspecified. | See [NULL](#null). | `engine_tests: null_is_distinct_from_empty_zero_false` |
 | LOB transactions | Unspecified. | See [Large Object transactions](#large-object-transactions). | `engine_tests: large_objects_respect_caller_transaction` |

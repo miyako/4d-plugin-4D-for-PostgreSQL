@@ -2,7 +2,7 @@
 // (src/pgsql/engine.*), writes 4D outputs. No libpq types appear here.
 //
 // Conventions for every command (see COMPATIBILITY.md):
-//  * Integer parameters of the 2006 guide are declared Longint (&L).
+//  * Integer parameters of the 2004 guide are declared Longint (&L).
 //  * On failure, outputs are set to the empty value of their type and the
 //    function result carries the error code.
 //  * No C++ exception crosses PluginMain.
