@@ -1,6 +1,6 @@
 # 4D for PostgreSQL
 
-A modern, clean-room replacement for the 2006 *4D for PostgreSQL* plug-in. It
+A modern, clean-room replacement for the 2004 *4D for PostgreSQL* plug-in. It
 keeps the legacy `PGSQL_*` command names, parameter order, zero-based indexes
 and result status names, so existing 4D code keeps working, and rebuilds them
 on a current, statically linked libpq with OpenSSL and full Unicode.

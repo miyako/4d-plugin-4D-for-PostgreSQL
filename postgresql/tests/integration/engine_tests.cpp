@@ -27,7 +27,7 @@ ConnectParams params() {
     ConnectParams p;
     p.host = " ";
     p.port = " ";
-    p.options = " ";  // the 2006 guide's example passes a single space
+    p.options = " ";  // the 2004 guide's example passes a single space
     p.tty = " ";
     p.database = conninfo();
     p.user = "";
