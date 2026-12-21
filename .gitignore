@@ -17,6 +17,7 @@ postgresql/postgresql-test/Resources/pgsql-test-conninfo.txt
 /.release-package/
 /.signed-distribution/
 /.signed-extracted/
+/.central-signing/
 /.publish-extracted/
 /.draft-upload-check/
 /.draft-extracted/
