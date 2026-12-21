@@ -2,7 +2,9 @@
   "build_dir": "postgresql/build",
   "bundle_identifier": "com.4d.postgresql",
   "consumer_workflows": [
-    "pages.yml"
+    "pages.yml",
+    "windows-signing-canary.yml",
+    "windows-signing-subject-probe.yml"
   ],
   "dependencies": {
     "allowed_licenses": [
