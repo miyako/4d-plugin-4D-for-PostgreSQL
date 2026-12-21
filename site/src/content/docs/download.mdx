@@ -1,0 +1,44 @@
+---
+title: Download
+description: "Download 4D for PostgreSQL for macOS and Windows, and the test project."
+---
+
+import Downloads from '../../components/Downloads.astro';
+import data from '../../generated/site.json';
+
+<Downloads />
+
+## What is in a release
+
+Each release on GitHub has a ZIP (and a notarized DMG on macOS) with:
+
+- `postgresql.bundle`: the plug-in — a universal binary for macOS (Apple silicon
+  and Intel) and an x64 plugin for Windows, with libpq 18 and OpenSSL linked in.
+- `SHA256SUMS` checksums.
+
+The macOS code is signed with a Developer ID and notarized by Apple; the Windows
+code is signed with Authenticode and timestamped. Check the downloaded file
+against `SHA256SUMS` before you install it:
+
+```sh
+shasum -a 256 -c SHA256SUMS --ignore-missing
+```
+
+## Installing
+
+1. If the original *4D for PostgreSQL* plug-in is installed, remove it from
+   every `Plugins` folder — both register the same plug-in name and command
+   names. See the [migration guide](../docs/migration/).
+2. Copy `postgresql.bundle` into your database's `Plugins` folder and restart
+   4D. The commands appear in the *PostgreSQL* theme.
+
+## Requirements
+
+- 4D v21.1 or later (cooperative processes).
+- macOS 11 or later (Apple silicon and Intel), or Windows 10/11 x64.
+- A PostgreSQL server reachable by libpq 18.
+
+## Earlier versions and source
+
+All releases are on <a href={`${data.github}/releases`}>GitHub Releases</a>. To build from source, follow
+<a href={`${data.github}#building`}>BUILDING.md</a>.

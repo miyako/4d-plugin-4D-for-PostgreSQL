@@ -1,0 +1,48 @@
+---
+title: Security
+description: "TLS through libpq connection strings, SCRAM and certificate authentication, credential handling, and SQL injection guidance."
+---
+
+import { Image } from 'astro:assets';
+import art from '../../../assets/art/security.jpg';
+
+<div class="ct-split">
+<div>
+The plug-in links libpq with OpenSSL, so every libpq TLS setting is available:
+`sslmode`, `sslrootcert`, `sslcert`, `sslkey`, `sslnegotiation`, through a
+connection string or the `PGSSLMODE`/`PGSSLROOTCERT` environment variables.
+</div>
+<Image src={art} alt="" class="ct-art" widths={[480, 800, 1184]} sizes="(min-width: 60rem) 36rem, 100vw" />
+</div>
+
+## TLS
+
+```4d
+$conn:=PGSQL_Connect(""; ""; ""; ""; \
+  "host=db.example.com dbname=app sslmode=verify-full sslrootcert=/path/to/root.crt"; \
+  "app_user"; $password)
+```
+
+* libpq's default `sslmode` is `prefer`: it encrypts when offered but does not
+  verify the certificate. The plug-in does not change that default — doing so
+  would break existing deployments — and never disables verification you ask
+  for.
+* For untrusted networks use `sslmode=verify-full` with a root certificate.
+  `sslrootcert=system` uses the OS store on macOS; on Windows give an explicit
+  `sslrootcert` file.
+
+## Credentials
+
+The plug-in never logs connection parameters, passwords or SQL.
+`PGSQL_GetPassword` is disabled in default builds and returns
+`PGSQL_ERR_UNSUPPORTED`; building with `-DPGSQL_EXPOSE_PASSWORD=ON` re-enables
+it for applications that relied on it. Prefer a password file (`PGPASSFILE`), a
+service file or SCRAM over passwords embedded in 4D code.
+
+## SQL injection
+
+`PGSQL_Execute` sends SQL text exactly as given, like the legacy plug-in.
+**Never concatenate untrusted values into SQL** — use server-side parameters
+through a connection string's options, or escape with the appropriate libpq
+functions. The full security notes are in
+[SECURITY.md](../../docs/security/).

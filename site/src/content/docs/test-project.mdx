@@ -1,0 +1,36 @@
+---
+title: Test project
+description: "postgresql-test: a 4D project that exercises every PGSQL_* command against a live PostgreSQL server, run headlessly by tool4d."
+---
+
+import data from '../../generated/site.json';
+import Icon from '../../components/Icon.astro';
+
+`postgresql/postgresql-test` is a 4D project that exercises the plug-in against
+a real PostgreSQL server. CI runs it headlessly with `tool4d` on every change;
+you can run the same suite locally.
+
+{data.available.testProject ? (
+  <div class="ct-actions">
+    <a class="ct-btn ct-btn-primary" href={`${data.github}/tree/main/postgresql/postgresql-test`}><Icon name="github" /> Open postgresql/postgresql-test</a>
+  </div>
+) : (
+  <p class="ct-soon">The test project is not in this checkout.</p>
+)}
+
+## What it covers
+
+- `test_connect_failure` — connection errors and `PGSQL_GetLastConnError`.
+- `test_invalid_handles` — handle validation and error codes.
+- `test_register` — `PGSQL_Register` behavior.
+- `test_bytea` — bytea escape/unescape round-trips.
+- `test_live_connection`, `test_live` — a live server: connect, execute,
+  typed values, bulk reads, Large Objects.
+- `test_all` — the entry point CI calls; runs the suite and reports.
+
+## Running it
+
+See [TESTING.md](../docs/testing/) for the PostgreSQL setup the tests expect
+(a throwaway server on localhost) and the `tool4d` invocation. In short: build
+the plug-in, install `postgresql.bundle` into the project's `Plugins` folder,
+point the project at your server, and run `test_all`.

@@ -1,0 +1,45 @@
+---
+title: Documentation
+description: "The repository's own documents, rendered here: the compatibility matrix, migration guide, security notes, build and test instructions, and the changelog."
+sidebar:
+  order: 0
+  label: Overview
+editUrl: false
+---
+
+import Icon from '../../../components/Icon.astro';
+import { href } from '../../../components/url';
+import data from '../../../generated/site.json';
+
+<div class="ct-grid">
+  <a class="ct-card" href={href('docs/compatibility/')}>
+    <span class="ct-icon"><Icon name="layers" /></span>
+    <h3>Compatibility</h3>
+    <p>Every <code>PGSQL_*</code> command's signature, behavior and difference from the 2006 reference guide — the ambiguity register with a test behind each decision.</p>
+  </a>
+  <a class="ct-card" href={href('docs/migration/')}>
+    <span class="ct-icon"><Icon name="compass" /></span>
+    <h3>Migration guide</h3>
+    <p>Replacing the original plug-in: what to remove, what stays, and the behavior changes to review before you upgrade.</p>
+  </a>
+  <a class="ct-card" href={href('docs/security/')}>
+    <span class="ct-icon"><Icon name="shield" /></span>
+    <h3>Security</h3>
+    <p>TLS modes and certificates, credential handling, SQL injection guidance and how to report a vulnerability.</p>
+  </a>
+  <a class="ct-card" href={href('docs/building/')}>
+    <span class="ct-icon"><Icon name="code" /></span>
+    <h3>Building</h3>
+    <p>The pinned toolchain and dependencies, and build commands for macOS, Windows and Linux.</p>
+  </a>
+  <a class="ct-card" href={href('docs/testing/')}>
+    <span class="ct-icon"><Icon name="server" /></span>
+    <h3>Testing</h3>
+    <p>Native unit and integration tests against a live PostgreSQL, and the tool4d test project.</p>
+  </a>
+  <a class="ct-card" href={href('docs/changelog/')}>
+    <span class="ct-icon"><Icon name="file" /></span>
+    <h3>Changelog</h3>
+    <p>Version history, following Semantic Versioning.</p>
+  </a>
+</div>

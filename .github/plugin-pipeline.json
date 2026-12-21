@@ -1,6 +1,9 @@
 {
   "build_dir": "postgresql/build",
   "bundle_identifier": "com.4d.postgresql",
+  "consumer_workflows": [
+    "pages.yml"
+  ],
   "dependencies": {
     "allowed_licenses": [
       "Apache-2.0",

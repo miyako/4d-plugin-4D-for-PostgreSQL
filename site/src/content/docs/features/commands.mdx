@@ -1,0 +1,58 @@
+---
+title: The command set
+description: "All 48 PGSQL_* commands of the legacy 4D for PostgreSQL plug-in, grouped by function, with their registered signatures."
+---
+
+import { Image } from 'astro:assets';
+import art from '../../../assets/art/commands.jpg';
+
+<div class="ct-split">
+<div>
+The plug-in registers the same 48 commands as the 2006 *4D for PostgreSQL*
+reference guide, in the *PostgreSQL* theme. Names, parameter order, zero-based
+indexes and result status names are unchanged, so existing code keeps working.
+Every signature and behavior is pinned by a test.
+</div>
+<Image src={art} alt="" class="ct-art" widths={[480, 800, 1184]} sizes="(min-width: 60rem) 36rem, 100vw" />
+</div>
+
+## Groups
+
+| Group | Commands |
+|---|---|
+| Connection | `PGSQL_Connect`, `PGSQL_Close`, `PGSQL_ResetConn`, `PGSQL_GetDbName`, `PGSQL_GetUserName`, `PGSQL_GetPassword`, `PGSQL_GetHostname`, `PGSQL_GetPortNum`, `PGSQL_GetOptions`, `PGSQL_GetConnStatus`, `PGSQL_GetLastConnError` |
+| Execution | `PGSQL_Execute`, `PGSQL_ExecuteWithBlob`, `PGSQL_CloseResult`, `PGSQL_GetAffectedRows`, `PGSQL_GetLastCmdStatus`, `PGSQL_GetResultStatus`, `PGSQL_GetResultErrorMess` |
+| Metadata | `PGSQL_GetFieldCount`, `PGSQL_GetFieldName`, `PGSQL_GetRowCount`, `PGSQL_GetFieldIndex`, `PGSQL_GetFieldType`, `PGSQL_GetFieldMod`, `PGSQL_GetFieldSize`, `PGSQL_IsBinaryTuples`, `PGSQL_IsFieldDataNull`, `PGSQL_GetFieldLength` |
+| Values | `PGSQL_GetStringValue`, `PGSQL_GetIntegerValue`, `PGSQL_GetLongintValue`, `PGSQL_GetRealValue`, `PGSQL_GetDateValue`, `PGSQL_GetTimeValue`, `PGSQL_GetTextValue`, `PGSQL_GetBooleanValue`, `PGSQL_GetOIDValue`, `PGSQL_GetByteaValue` |
+| Bytea | `PGSQL_EscapeBytea`, `PGSQL_UnescapeBytea` |
+| Large Objects | `PGSQL_CreateLOB`, `PGSQL_ImportLOB`, `PGSQL_ExportLOB`, `PGSQL_GetLOBData`, `PGSQL_SetLOBData`, `PGSQL_RemoveLOB` |
+| Bulk | `PGSQL_GetValues` |
+| Registration | `PGSQL_Register` |
+
+## Reading a result
+
+```4d
+var $conn; $res; $status; $message : Text
+
+$conn:=PGSQL_Connect("db.example.com"; "5432"; ""; ""; "app"; "app_user"; $password)
+If ($conn=0)
+	ALERT(PGSQL_GetLastConnError(0))
+	return
+End if
+
+$res:=PGSQL_Execute($conn; "SELECT id, name FROM customers ORDER BY id")
+$err:=PGSQL_GetResultStatus($res; $status)
+If ($status="PGRES_TUPLES_OK")
+	// read fields with the typed getters or PGSQL_GetValues
+Else
+	$err:=PGSQL_GetResultErrorMess($res; $message)
+End if
+PGSQL_CloseResult($res)
+PGSQL_Close($conn)
+```
+
+A failing statement no longer returns `0`: `PGSQL_Execute` returns a result ID
+whose status is `PGRES_FATAL_ERROR`. Check `PGSQL_GetResultStatus` — the
+[migration guide](../../docs/migration/) lists every place this matters, and the
+[compatibility matrix](../../docs/compatibility/) has the full command-by-command
+detail.

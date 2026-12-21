@@ -1,0 +1,54 @@
+---
+title: Data access
+description: "Strict Unicode conversion, NULL handling, typed values, bytea, Large Objects with chunked 64-bit transfer and PGSQL_GetValues bulk reads."
+---
+
+import { Image } from 'astro:assets';
+import art from '../../../assets/art/data.jpg';
+
+<div class="ct-split">
+<div>
+Results cross the 4D boundary as UTF-16 and are converted to and from UTF-8
+strictly: invalid UTF-8 from the server or an unpaired surrogate from 4D is an
+error, never a silent substitution. The client encoding is forced to UTF8 on
+every connection.
+</div>
+<Image src={art} alt="" class="ct-art" widths={[480, 800, 1184]} sizes="(min-width: 60rem) 36rem, 100vw" />
+</div>
+
+## Typed values
+
+Ten getters read one field of the current row: `PGSQL_GetStringValue`,
+`PGSQL_GetIntegerValue`, `PGSQL_GetLongintValue`, `PGSQL_GetRealValue`,
+`PGSQL_GetDateValue`, `PGSQL_GetTimeValue`, `PGSQL_GetTextValue`,
+`PGSQL_GetBooleanValue`, `PGSQL_GetOIDValue` and `PGSQL_GetByteaValue`. NULL is
+reported, not guessed: a typed getter returns `PGSQL_ERR_NULL_VALUE`, or test it
+first with `PGSQL_IsFieldDataNull`.
+
+## Bulk retrieval
+
+`PGSQL_GetValues` fills an array for one field across a row range — the fast
+path for reports and imports. It supports Integer, Longint, Real, Date, Text
+and Boolean arrays.
+
+```4d
+ARRAY LONGINT($ids; 0)
+ARRAY TEXT($names; 0)
+PGSQL_GetValues($res; 0; $ids; 0; 0)    // field 0, all rows
+PGSQL_GetValues($res; 1; $names; 0; 0)  // field 1, all rows
+```
+
+## Bytea
+
+`PGSQL_EscapeBytea` and `PGSQL_UnescapeBytea` convert binary data for SQL
+literals. Escaping always produces the hex format `\x…` — deterministic, unlike
+the legacy plug-in whose output depended on libpq's process-wide state.
+
+## Large Objects
+
+The six `PGSQL_*LOB*` commands store and retrieve large objects with chunked
+64-bit transfer: `PGSQL_CreateLOB`, `PGSQL_ImportLOB`, `PGSQL_ExportLOB`,
+`PGSQL_GetLOBData`, `PGSQL_SetLOBData` and `PGSQL_RemoveLOB`. Each command
+commits its own transaction when none is open, and stays inside yours when you
+opened one — the policy is documented in
+[COMPATIBILITY.md](../../docs/compatibility/#large-object-transactions).

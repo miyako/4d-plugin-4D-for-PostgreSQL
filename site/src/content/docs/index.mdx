@@ -1,0 +1,128 @@
+---
+title: 4D for PostgreSQL — PostgreSQL for 4D, rebuilt for today
+description: "A clean-room replacement for the 2006 4D for PostgreSQL plug-in: all 48 PGSQL_* commands on a statically linked libpq 18 with OpenSSL and full Unicode, for macOS and Windows."
+template: splash
+editUrl: false
+prev: false
+next: false
+hero:
+  title: 4D for PostgreSQL
+---
+
+import { Image } from 'astro:assets';
+import Downloads from '../../components/Downloads.astro';
+import Icon from '../../components/Icon.astro';
+import trustArt from '../../assets/art/trust.jpg';
+import { href } from '../../components/url';
+import data from '../../generated/site.json';
+
+<section class="ct-bleed" aria-labelledby="why">
+<div class="ct-inner">
+<span class="ct-eyebrow">Why 4D for PostgreSQL</span>
+<h2 id="why" class="ct-section-title">Your PGSQL_* code keeps working. Everything under it is new.</h2>
+<p class="ct-lead">The plug-in keeps the command names, parameter order, zero-based indexes and result status names of the original 2006 plug-in, so existing 4D code runs as it is. Underneath, a new engine on libpq 18 and OpenSSL brings TLS, SCRAM, current PostgreSQL and strict Unicode.</p>
+
+<div class="ct-stats">
+  <div class="ct-stat"><b>48</b><span>PGSQL_* commands with their legacy signatures</span></div>
+  <div class="ct-stat"><b>10</b><span>typed value getters, from Integer to Bytea</span></div>
+  <div class="ct-stat"><b>2</b><span>platforms: macOS universal and Windows x64</span></div>
+  <div class="ct-stat"><b>0</b><span>runtime dependencies to install</span></div>
+</div>
+
+<div class="ct-grid">
+  <a class="ct-card" href={href('features/commands/')}>
+    <span class="ct-icon"><Icon name="code" /></span>
+    <h3>The command set</h3>
+    <p>Connections, execution, result metadata, typed values, bytea, Large Objects, bulk retrieval and registration — grouped and documented.</p>
+  </a>
+  <a class="ct-card" href={href('features/data/')}>
+    <span class="ct-icon"><Icon name="layers" /></span>
+    <h3>Data access</h3>
+    <p>Strict UTF-8 ↔ UTF-16 conversion, NULL handling, chunked 64-bit Large Object transfer and <code>PGSQL_GetValues</code> bulk reads into arrays.</p>
+  </a>
+  <a class="ct-card" href={href('features/security/')}>
+    <span class="ct-icon"><Icon name="shield" /></span>
+    <h3>TLS and credentials</h3>
+    <p>Every libpq TLS option, <code>sslmode=verify-full</code>, SCRAM and certificate authentication — and an honest account of what changed.</p>
+  </a>
+  <a class="ct-card" href={href('docs/compatibility/')}>
+    <span class="ct-icon"><Icon name="book" /></span>
+    <h3>Compatibility matrix</h3>
+    <p>Every command's signature, behavior and difference from the 2006 reference guide, with the test that pins each decision.</p>
+  </a>
+  <a class="ct-card" href={href('docs/migration/')}>
+    <span class="ct-icon"><Icon name="compass" /></span>
+    <h3>Migration guide</h3>
+    <p>Replacing the original plug-in: what to remove, what to check, and the handful of behavior changes to review.</p>
+  </a>
+  <a class="ct-card" href={href('test-project/')}>
+    <span class="ct-icon"><Icon name="server" /></span>
+    <h3>Test project</h3>
+    <p>A 4D project that exercises every command against a live PostgreSQL server — the same suite CI runs.</p>
+  </a>
+</div>
+</div>
+</section>
+
+<section class="ct-bleed ct-alt" aria-labelledby="connect">
+<div class="ct-inner">
+<span class="ct-eyebrow">Connecting</span>
+<h2 id="connect" class="ct-section-title">Seven parameters, or a connection string</h2>
+<p class="ct-lead"><code>PGSQL_Connect</code> keeps the legacy parameter list. Pass a libpq connection string as the <em>database</em> parameter to reach every modern option — TLS modes, service files, timeouts.</p>
+
+<div class="ct-compare">
+<div>
+<p class="ct-label">Classic parameters</p>
+
+```4d
+$conn:=PGSQL_Connect("db.example.com"; "5432"; ""; ""; "app"; "app_user"; $password)
+```
+
+</div>
+<div>
+<p class="ct-label">Connection string (TLS, timeouts)</p>
+
+```4d
+$conn:=PGSQL_Connect(""; ""; ""; ""; \
+  "host=db.example.com dbname=app sslmode=verify-full \
+   sslrootcert=/path/root.crt connect_timeout=10"; \
+  "app_user"; $password)
+```
+
+</div>
+</div>
+</div>
+</section>
+
+<section class="ct-bleed" aria-labelledby="trust">
+<div class="ct-inner ct-split">
+<div>
+<span class="ct-eyebrow">Ready to install</span>
+<h2 id="trust" class="ct-section-title">Self-contained, signed and notarized</h2>
+<p class="ct-lead">libpq 18 and OpenSSL are linked into the binary — nothing else needs to be installed. Each release is built, tested, signed and published by the repository's own pipeline, from a recorded source commit.</p>
+<ul class="ct-checks">
+  <li>macOS universal binary for Apple silicon and Intel, signed with a Developer ID and notarized by Apple.</li>
+  <li>Windows x64 plugin signed with Authenticode and timestamped.</li>
+  <li>SHA-256 checksums published with every release.</li>
+  <li>Clean-room implementation: derived from the reference guide and libpq's documented behavior, never the original binary.</li>
+  <li>MIT licensed, with the source on GitHub.</li>
+</ul>
+<div class="ct-actions">
+  <a class="ct-btn ct-btn-primary" href={data.release}><Icon name="download" /> {data.releaseVersion ? `Download v${data.releaseVersion}` : 'Download the latest release'}</a>
+  <a class="ct-btn ct-btn-secondary" href={data.github}><Icon name="github" /> View on GitHub</a>
+</div>
+</div>
+<div>
+<Image src={trustArt} alt="" class="ct-art" widths={[480, 800, 1184]} sizes="(min-width: 60rem) 36rem, 100vw" />
+</div>
+</div>
+</section>
+
+<section class="ct-bleed ct-alt" aria-labelledby="start">
+<div class="ct-inner">
+<span class="ct-eyebrow">Get started</span>
+<h2 id="start" class="ct-section-title">Download, migrate, and connect</h2>
+<p class="ct-lead">Copy <code>postgresql.bundle</code> into your project's <code>Plugins</code> folder and restart 4D. If the original plug-in is installed, remove it first — both register the same command names. Then follow the migration guide or try the test project.</p>
+<Downloads />
+</div>
+</section>

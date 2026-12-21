@@ -1,0 +1,13 @@
+# Written by scripts/sync-content.mjs from the repository on every build
+src/generated/
+src/content/docs/docs/compatibility.md
+src/content/docs/docs/migration.md
+src/content/docs/docs/security.md
+src/content/docs/docs/building.md
+src/content/docs/docs/testing.md
+src/content/docs/docs/changelog.md
+public/downloads/
+public/docs/
+node_modules/
+dist/
+.astro/

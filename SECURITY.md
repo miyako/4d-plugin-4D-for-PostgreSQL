@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through GitHub's
-[security advisories](../../security/advisories/new) for this repository, not in
+[security advisories](https://github.com/miyako/4d-plugin-4D-for-PostgreSQL/security/advisories/new) for this repository, not in
 public issues.
 
 ## TLS
